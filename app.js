@@ -2,65 +2,74 @@
 'use strict';
 const $=q=>document.querySelector(q), by=id=>chips.find(c=>c.id===id);
 const pages={outlook:'2030 outlook',compare:'Accelerators',inference:'Inference lab',cost:'Economics',pipeline:'Roadmap',signals:'Watchlist',method:'Methods'};
-const defaults={page:'outlook',rack:'maia300',mw:100,cool:90,slots:600,online:2028,density:200,pue:1.3,other:8,busy:85,idle:30,util:60,rate:8.51,system:null,fabric:null,build:null,ops:null,spares:null,life:5,residual:0,measured:null,rent:null,model:'llama',chip:'d270',bits:4,cache:2,users:8,shared:0,allow:15,expected:32768,max:32768,prompt:2000,out:500,ttft:2,speed:20,accept:1,eff:75,mfu:50,compute:'bf16',override:null,budget:90,daily:1000000,share:15,burst:1,unit:'GB',access:'All',vendor:'All',stage:'All',sort:'Featured',region:'All',lever:'All',show:'Include targets',growth:14.4,asof:'2026-12',metric:'kW per rack',pick:'d270,b200,mi455x,tpu8i'};
-let s={...defaults}, query='',observer=false;
+const defaults={page:'outlook',rack:'rubin',mw:100,cool:90,slots:600,online:2028,density:275,air:40,liquid:'Yes',pue:1.3,other:8,busy:85,idle:30,util:60,rate:9.14,system:null,fabric:null,build:null,ops:null,spares:null,life:5,residual:0,measured:null,rent:null,model:'llama',chip:'b200',bits:4,cache:2,users:8,shared:0,allow:15,expected:32768,max:32768,prompt:2000,out:500,ttft:2,speed:20,accept:1,eff:75,mfu:50,compute:'bf16',override:null,budget:90,daily:1000000,share:15,burst:1,unit:'GB',access:'All',vendor:'All',stage:'All',sort:'Featured',region:'All',lever:'All',show:'Include targets',growth:14.4,asof:'2026-12',metric:'kW per rack',pick:'d270,b200,mi455x,tpu8i'};
+// Version 1.0 links omitted values equal to the defaults of that release. Restore those first.
+const legacy={rack:'maia300',density:200,air:60,rate:8.51,chip:'d270'};
+let s={...defaults}, query='',observer=false,more8=false,liveTimer;
+const phone=matchMedia('(max-width:760px)');
 const fmt=(x,d=1)=>x==null||!isFinite(x)?'—':Number(x).toLocaleString('en-US',{maximumFractionDigits:d});
-const usd=x=>x==null?'—':'$'+fmt(x,2), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const usd=x=>x==null?'—':'$'+(x>=1000?fmt(x,0):x>=1?fmt(x,2):Number(x).toLocaleString('en-US',{maximumSignificantDigits:3})), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const source=(url,label='Source')=>`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(label)} ↗</a>`;
 const tag=(val,kind='')=>`<span class="tag ${kind}">${esc(val)}</span>`;
 const box=html=>`<section class="box">${html}</section>`;
 const head=(k,t,p)=>`<div class="head"><div class="eyebrow">${k}</div><h1>${t}</h1><p>${p}</p></div>`;
 const stats=arr=>`<div class="stats">${arr.map(([a,b,c])=>`<div class="stat"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</div>`;
-const table=(headers,rows)=>`<div class="scroll"><table><thead><tr>${headers.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
-const tr=(arr,pick=false)=>`<tr class="${pick?'pick':''}">${arr.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+const table=(headers,rows)=>`<div class="scroll"><table><thead><tr>${headers.map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+const tr=(arr,pick=false,extra=false)=>`<tr class="${pick?'pick':''}${extra?' extra':''}">${arr.map(x=>`<td>${x}</td>`).join('')}</tr>`;
 const num=(k,label,min=0,max=1e12,step='any')=>`<label>${label}<input type="number" ${defaults[k]===null?'placeholder="Unknown"':'required'} data-key="${k}" value="${s[k]??''}" min="${min}" max="${max}" step="${step}"></label>`;
 const select=(k,label,choices)=>`<label>${label}<select data-key="${k}">${choices.map(x=>{const [v,n]=Array.isArray(x)?x:[x,x];return `<option value="${esc(v)}" ${String(v)===String(s[k])?'selected':''}>${esc(n)}</option>`}).join('')}</select></label>`;
 const options=(rows,k)=>['All',...new Set(rows.map(r=>r[k]).sort())];
 const group=(a,duo=false)=>`<div class="inputs ${duo?'duo':''}">${a.join('')}</div>`;
-const seg=(k,choices)=>`<div class="seg">${choices.map(x=>`<button data-set="${k}" data-v="${x}" class="${s[k]===x?'active':''}">${x}</button>`).join('')}</div>`;
+const seg=(k,choices)=>`<div class="seg">${choices.map(x=>`<button data-set="${k}" data-v="${x}" aria-pressed="${s[k]===x}" class="${s[k]===x?'active':''}">${x}</button>`).join('')}</div>`;
 const go=(page,txt,cls='line')=>`<button data-go="${page}" class="${cls}">${txt}</button>`;
 const details=(t,h,open=false)=>`<details ${open?'open':''}><summary>${t}</summary>${h}</details>`;
 const palette=['#057d77','#376997','#d36831','#7259a1'];
-const gridPower='https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary', pueRef='https://intelligence.uptimeinstitute.com/resource/growing-pue-advantage-larger-data-centers', energyRef='https://www.eia.gov/electricity/Annual/table.php?t=epa_02_04.html';
-const rackOptions=()=>select('rack','Reference system',racks.map(r=>[r.id,r.vendor+' '+r.name]));
+const gridPower='https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary', pueRef='https://intelligence.uptimeinstitute.com/resource/growing-pue-advantage-larger-data-centers', energyRef='https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_06_b';
+const rackOptions=()=>select('rack','Reference system',racks.map(r=>[r.id,r.vendor+' '+r.name+(r.access==='Cloud only'?' (cloud only)':'')]));
 const chosen=()=>racks.find(r=>r.id===s.rack);
 function outlook(){
 return `<section class="hero"><div><div class="eyebrow">Investor research &nbsp; / &nbsp; 2030</div><h1>AI infrastructure<br>readiness</h1><p>See which AI systems fit a power budget, where cooling becomes a constraint and what it takes to deliver inference at scale.</p><div class="actions"><button class="primary" data-scroll="site">Test a site ↓</button>${go('compare','Compare chips →')}</div></div></section>
 <div id="global">${globalMetrics()}</div>
 <div id="site" class="split"><div id="rackplot">${rackPlot()}</div>
-${box(`<div class="row"><h2>Site assumptions</h2>${tag('Editable')}</div>${group([num('mw','Grid supply · MW',1),num('density','Rack limit · kW',1),num('cool','Cooling · MW thermal',1),num('slots','Rack positions',1,1e6,1),num('pue','Design PUE',1,4),num('other','Other IT · %',0,200),num('online','Grid online · year',2026,2040,1),rackOptions()],true)}
-<p class="note">Hypothetical site. Other IT covers shared network and storage loads. PUE applies once. ${source(pueRef,'PUE context')}</p><div class="actions"><button data-preset="retrofit" class="line">Retrofit</button><button data-preset="greenfield" class="line">New build</button></div>`)}</div>
+${box(`<div class="row"><h2>Site assumptions</h2>${tag('Editable')}</div>${group([num('mw','Grid supply · MW',1),num('density','Rack limit · kW',1),num('cool','Cooling · MW thermal',1),select('liquid','Liquid cooling at racks',['Yes','No']),num('air','Air cooling limit · kW/rack',1,200),num('slots','Rack positions',1,1e6,1),num('pue','Design PUE',1,4),num('other','Other IT · %',0,200),num('online','Grid online · year',2026,2040,1),rackOptions()],true)}
+<p class="note">Hypothetical site. The air limit is a planning assumption, so replace it with your facility’s design value. Other IT covers shared network and storage loads. PUE applies once. ${source(pueRef,'PUE context')}</p><div class="actions"><button data-preset="retrofit" class="line">Retrofit</button><button data-preset="greenfield" class="line">New build</button></div>`)}</div>
 <div id="racktable">${rackTable()}</div>
 ${box(`<div class="row"><h2>What changes the investment case?</h2>${go('cost','Model economics →')}</div>
 <div class="cards"><div><h3>Power delivery</h3><p>Compare contracted capacity with energization dates. A delayed substation can strand purchased accelerators. Check grid agreements, feed redundancy and ramp schedules.</p></div><div><h3>Cooling and construction</h3><p>Confirm usable rack density, coolant distribution, heat rejection and floor loading. A site can have spare megawatts while a row exceeds its cooling limit.</p></div><div><h3>Delivered inference</h3><p>Request measured, quality-matched tokens per second and wall power under a latency target. More installed chips can still mean fewer usable tokens.</p></div></div>`)}`;
 }
 function globalMetrics(){
  const r=chosen(), v=site(s,r);
- return stats([['Global demand · 2030','950 TWh',`${source(gridPower,'IEA projection')} · all data centers`],['Growth from 2025','+96%', '485 TWh to 950 TWh'],['Site power',fmt(s.mw)+' MW','Illustrative grid connection'],[r.name+' · 2030',fmt(v.count,0)+' racks',v.binding+' constraint']])
+ return stats([['All data centers · 2030','950 TWh',`${source(gridPower,'IEA projection')} · all data centers, +96% from 2025`],['AI-focused sites','3×',`Electricity use, 2025 to 2030 · ${source(gridPower,'IEA')}`],['Site power',fmt(s.mw)+' MW','Illustrative grid connection'],[r.name+' · 2030',fmt(v.count,0)+' racks','Limited by: '+v.binding.toLowerCase()]])
 }
 function rackPlot(){
- const key=s.metric, vals=racks.map(r=>key==='kW per rack'?r.kw:key==='Racks online'?site(s,r).count:site(s,r).devices);
+ const key=s.metric, vals=racks.map(r=>key==='kW per rack'?site(s,r).kw:key==='Racks online'?site(s,r).count:site(s,r).devices);
  const max=Math.max(...vals,key==='kW per rack'?s.density:0,1)*1.05;
  return box(`<div class="row"><h2>Rack readiness</h2>${seg('metric',['kW per rack','Racks online','Accelerators'])}</div>
  <p class="small">${key==='kW per rack'?'Published design figures against your rack limit.':'Whole racks inside all modeled site constraints by 2030.'} Select a system to inspect it.</p>
- ${racks.map((r,i)=>`<div class="barrow"><button class="${r.id===s.rack?'active':''}" data-set="rack" data-v="${r.id}" style="text-align:left;padding:5px"><small>${r.vendor}</small><b>${r.name}</b></button><div class="track"><div class="fill" style="width:${100*vals[i]/max}%;background:${palette[i]}"></div>${key==='kW per rack'?`<i class="marker" style="left:${100*s.density/max}%"></i>`:''}</div><div class="num"><b>${fmt(vals[i])}${key==='kW per rack'?' kW':''}</b><small>${key==='kW per rack'?r.n+' chips':site(s,r).binding}</small></div></div>`).join('')}
+ ${racks.map((r,i)=>`<div class="barrow"><button class="${r.id===s.rack?'active':''}" data-set="rack" data-v="${r.id}" aria-pressed="${r.id===s.rack}" style="text-align:left;padding:5px"><small>${r.vendor}${r.access==='Cloud only'?' · cloud only':''}</small><b>${r.name}</b></button><div class="track"><div class="fill" style="width:${100*vals[i]/max}%;background:${palette[i]}"></div>${key==='kW per rack'?`<i class="marker" style="left:${100*s.density/max}%"></i>`:''}</div><div class="num"><b>${fmt(vals[i])}${key==='kW per rack'?' kW':''}</b><small>${key==='kW per rack'?site(s,r).n+' chips':site(s,r).binding}</small></div></div>`).join('')}
  ${key==='kW per rack'?`<div class="key"><span><i style="width:3px;background:#b64b14"></i>Rack limit · ${fmt(s.density)} kW</span><span>Different power specifications · see basis below</span></div>`:''}
  ${rackInsight()}<p class="note">Capacity screen only. Thermal design power, AC input and rack envelopes differ. Counts do not indicate speed or purchase availability.</p>`);
 }
 function rackInsight(){
  const r=chosen(),v=site(s,r);
- return `<div class="${v.count?'call':'warnbox'}"><b>${r.name} &nbsp;·&nbsp; ${v.binding}</b><br>${v.count?`${fmt(v.count)} racks support ${fmt(v.devices)} physical accelerators at ${fmt(v.draw)} MW design load. ${fmt(v.gridRacks)} racks fit the grid budget and ${fmt(v.coolingRacks)} fit the cooling budget.`:v.start>2030?'The estimated online date falls after 2030.':s.density<r.kw?`The rack needs ${fmt(r.kw-s.density)} kW more capacity per position. More grid power alone will not close this gap.`:'No full rack fits the stated limits.'}</div>`
+ return `<div class="${v.count?'call':'warnbox'}"><b>${r.name} &nbsp;·&nbsp; ${v.binding}</b><br>${v.count?`${fmt(v.count)} racks support ${fmt(v.devices)} physical accelerators at ${fmt(v.draw)} MW design load. ${fmt(v.gridRacks)} racks fit the grid budget and ${fmt(v.coolingRacks)} fit the cooling budget.`:v.start>2030?'The estimated online date falls after 2030.':blockedText(s,r,v)}</div>`
+}
+function blockedText(s,r,v){
+ if(v.binding==='Rack limit')return `The rack needs ${fmt(v.kw-s.density)} kW more capacity per position. More grid power alone will not close this gap.`;
+ if(v.binding==='Air limit')return `One server needs ${fmt(v.kw)} kW of air cooling. Your limit is ${fmt(s.air)} kW per rack.`;
+ if(v.binding==='No liquid cooling')return 'This rack needs liquid cooling, which the site does not have. Budget for coolant distribution or choose an air-cooled system.';
+ return 'No full rack fits the stated limits.';
 }
 function rackTable(){
  return box(`<div class="row"><h2>From chip to facility</h2>${go('inference','Test inference →')}</div><p>Three power boundaries per rack, with your shared IT allowance and PUE.</p>
- ${table(['System / source','Chip subtotal','Rack basis','IT incl. shared','Facility','Cooling','2030 limit'],racks.map(r=>{let v=site(s,r);return tr([source(r.url,r.name),v.chip?fmt(v.chip)+' kW':'Unknown',r.kw+' kW',fmt(v.it)+' kW',fmt(v.gross)+' kW',r.cooling,tag(v.binding,v.count?'good':'warn')],s.rack===r.id)}))}
+ ${table(['System / source','Access','Chip subtotal','Rack basis','IT incl. shared','Facility','Cooling','2030 limit'],racks.map(r=>{let v=site(s,r);return tr([source(r.url,r.name),r.access,v.chip?fmt(v.chip)+' kW':'Unknown',fmt(v.kw)+' kW',fmt(v.it)+' kW',fmt(v.gross)+' kW',r.cooling,tag(v.binding,v.count?'good':'warn')],s.rack===r.id)}))}
  ${racks.map(r=>`<p class="small"><b>${r.name}</b> · ${r.basis}</p>`).join('')}
  <p class="note">Chip totals are already inside rack power. This screen assumes site-wide cooling removes all IT heat and treats rack limits as usable after redundancy. Grid, cooling, commissioning and supply feasibility require confirmation. Operational 2030 capacity is conditional on vendor delivery.</p>`);
 }
 function cost(){
  return head('Investment model','What does usable capacity cost?','Compare utilization and electricity sensitivity for a single rack. Enter a complete cost stack and matching delivered throughput to unlock cost per million output tokens.')
  +box(`<h2>Operating assumptions</h2>${group([rackOptions(),num('rate','Electricity · US ¢/kWh',0),num('busy','Active draw · % of design',1,100),num('idle','Idle draw · % of design',0,100),num('util','Serving utilization · %',1,100),num('pue','Annual PUE proxy',1,4),num('other','Other IT · %',0,200)])}
- <p class="note">${source(energyRef,'US industrial average')} · 8.51¢/kWh in 2025. All load fractions are illustrative. PUE starts at 1.30 for a large facility. ${source('https://datacenters.google/intl/en/efficiency/','Google')} reported 1.09 for 2025. ${source(pueRef,'Uptime Institute')} reported 1.52 across its 2026 survey.</p>`)
+ <p class="note">${source(energyRef,'US industrial average')} · 9.14¢/kWh, 2026 year to date, preliminary. The 2025 average was 8.51¢. All load fractions are illustrative. PUE starts at 1.30 for a large facility. ${source('https://datacenters.google/intl/en/efficiency/','Google')} reported 1.09 for 2025. ${source(pueRef,'Uptime Institute')} reported 1.52 across its 2026 survey.</p>`)
  +`<div id="economics">${costResult()}</div>`
  +box(`<h2>Cost inputs · USD per rack</h2><p>Use installed costs, excluding any items already in another line. Leave unknowns empty. For cloud equipment these are operator assumptions.</p>
  ${group([num('system','Compute and hosts · $',1),num('fabric','Network and optics · $'),num('build','Site and cooling · $'),num('spares','Spares per year · $'),num('ops','Operations per year · $'),num('life','Useful life · years',1,40),num('residual','Residual value · %',0,99),num('measured','Delivered output tok/s · busy',0.01),num('rent','All-in cloud · $/rack-hour',0.01)])}
@@ -77,19 +86,24 @@ function costResult(){
 }
 
 
+// Vendor label as published. Conversions need a stated basis.
+const labeled=c=>c.gb?`${fmt(c.gb)} ${c.label||(c.basis==='GiB'?'GiB':'GB')}`:'—';
+const basisNote=c=>c.basis==='Unknown'?'basis not stated':`binary, ${fmt(memory(c),1)} decimal GB`;
 const unit=(x,d=2)=>x==null?'—':fmt(x/(s.unit==='GiB'?1.073741824:1),d)+' '+s.unit;
 const label=c=>c.vendor+' '+c.name;
-const more=c=>`<button data-info="${c.id}">${label(c)} ↗</button>`;
+const more=c=>`<button data-info="${c.id}" class="info" aria-haspopup="dialog">${label(c)}</button>`;
 const picked=()=>s.pick.split(',').map(by).filter(Boolean);
 const sourceList=c=>c.sources.map((url,i)=>source(url,'Reference '+(i+1))).join(' · ');
+const tb=c=>c.bw?fmt(c.bw,c.bw<1?3:2)+' TB/s':'—';
+const when=c=>c.timing||c.year;
 function comparison(){
  const list=picked();
- return box(`<div class="row"><h2>Side by side · ${list.length} of 4</h2>${seg('unit',['GB','GiB'])}</div>
+ return box(`<div class="row"><h2>Side by side · ${list.length} of 4</h2></div>
  ${list.length?table(['Per device',...list.map(c=>`${more(c)} <button aria-label="Remove ${esc(c.name)}" data-pick="${c.id}">×</button>`)],[
- ['Stage',c=>tag(c.stage,c.stage==='Released'?'good':'warn')],['Access',c=>c.access],['Memory',c=>unit(memory(c))+'<small>'+(c.mem||'—')+'</small>'],
- ['Bandwidth',c=>c.bw?c.bw+' TB/s':'—'],['Power rating',c=>c.w?fmt(c.w)+' W':'—'],['BF16 dense peak',c=>c.bf16?fmt(c.bf16)+' TFLOPS':'—'],['Role',c=>c.role==='Both'?'Prefill + decode':c.role||'Unknown'],['Model fit',c=>c.gb?`<button data-lab="${c.id}">Run in lab →</button>`:'Unverified']
+ ['Stage',c=>tag(c.stage,c.stage==='Released'?'good':'warn')],['Access',c=>c.access],['Memory',c=>labeled(c)+`<small>${c.mem||'—'}${c.gb?' · '+basisNote(c):''}</small>`],
+ ['Bandwidth',c=>tb(c)],['Power rating',c=>c.w?fmt(c.w)+' W':'—'],['BF16 dense peak',c=>c.bf16?fmt(c.bf16)+' TFLOPS':'—'],['FP8 dense peak',c=>c.fp8?fmt(c.fp8)+' TFLOPS':'—'],['Role',c=>c.role==='Both'?'Prefill + decode':c.role||'Unknown'],['Model fit',c=>c.gb?`<button data-lab="${c.id}">Run in lab →</button>`:'Unverified']
  ].map(([title,render])=>tr([title,...list.map(render)]))):'<p>Select up to four devices in the catalog below.</p>'}
- <p class="note">Published specifications and calculated dense peaks. Maximum ratings differ by form factor. Missing fields remain blank. A GB label with unspecified basis is treated as decimal. Rubin’s sparse NVFP4 and AMD’s MXFP4 figures cannot be compared directly. Select a name for details.</p>`);
+ <p class="note">Published specifications and calculated dense peaks. Maximum ratings differ by form factor. Missing fields remain blank. Memory shows each vendor’s own label. Where a vendor does not say whether GB is binary, true capacity could be 7.4% higher, so small gaps are not meaningful. Rubin’s sparse NVFP4 and AMD’s MXFP4 figures cannot be compared directly. Select a name for details.</p>`);
 }
 function compare(){
  return head('Hardware evidence','Accelerator comparison','Compare memory, bandwidth, access and power. Change the selection below or choose any point on the chart to see its evidence.')
@@ -98,25 +112,41 @@ function compare(){
 }
 function scatter(rows){
  const a=rows.filter(c=>c.gb&&c.bw);if(!a.length)return '';
- const xmax=Math.max(100,Math.ceil(Math.max(...a.map(memory))/100)*100), ymax=Math.max(5,Math.ceil(Math.max(...a.map(c=>c.bw))/5)*5);
- const pos=c=>[65+memory(c)/xmax*672,210-c.bw/ymax*175];
- return `<div class="scroll"><svg viewBox="0 0 800 265" class="svg" role="group" aria-label="Device memory versus peak bandwidth">
- <text x="10" y="15">TB/s</text>${[0,1,2,3,4,5].map(i=>`<path stroke="#dce6eb" d="M65 ${210-i*35}H737"/><text x="53" y="${214-i*35}" text-anchor="end">${ymax*i/5}</text><text x="${65+i*134.4}" y="231" text-anchor="middle">${fmt(xmax*i/5/(s.unit==='GB'?1:1.073741824))}</text>`).join('')}<text x="400" y="255" text-anchor="middle">Memory per device (${s.unit})</text>
- ${[...a].sort((x,y)=>Number(picked().includes(x))-Number(picked().includes(y))).map(c=>{const [x,y]=pos(c),i=picked().indexOf(c);return `<g class="dot" transform="translate(${x} ${y})" role="button" tabindex="0" data-info="${c.id}" aria-label="${label(c)}"><title>${label(c)} · ${unit(memory(c))} · ${c.bw} TB/s</title><circle r="${i>=0?6:4.5}" fill="${palette[i]||'#9ab3c2'}" stroke="white"/>${i<0?'':`<text text-anchor="${x>580?'end':'start'}" x="${x>580?-7:7}" y="${-9-(i%2)*11}">${c.name}</text>`}</g>`}).join('')}</svg></div>`;
+ const small=phone.matches,W=small?380:800,H=small?360:265,L=small?38:65,Rt=W-(small?14:63),B=H-55;
+ const xmax=Math.max(100,Math.ceil(Math.max(...a.map(c=>c.gb))/100)*100), ymax=Math.max(5,Math.ceil(Math.max(...a.map(c=>c.bw))/5)*5);
+ const X=v=>L+v/xmax*(Rt-L),Y=v=>B-v/ymax*(B-30),sel=picked(),near=small?16:11;
+ // Merge dots that would cover each other. Selected devices anchor their group.
+ const groups=[];
+ for(const c of [...a].sort((p,q)=>sel.includes(q)-sel.includes(p))){
+  const x=X(c.gb),y=Y(c.bw),g=groups.find(g=>Math.hypot(g.x-x,g.y-y)<near);
+  if(g)g.items.push(c);else groups.push({x,y,items:[c]});
+ }
+ let placed=[];
+ const dots=groups.map(g=>{
+  const names=g.items.filter(c=>sel.includes(c)),one=g.items.length===1,c=g.items[0],i=sel.indexOf(c);
+  const title=g.items.map(c=>`${label(c)} · ${labeled(c)} · ${tb(c)}`).join('\n');
+  const end=g.x>(L+Rt)/2;let ly=g.y-12;
+  while(names.length&&placed.some(p=>Math.abs(p.y-ly)<14&&Math.abs(p.x-g.x)<150))ly-=14;
+  if(names.length)placed.push({x:g.x,y:ly});
+  return `<g class="dot" role="button" tabindex="0" ${one?`data-info="${c.id}"`:`data-group="${g.items.map(c=>c.id).join(',')}"`} aria-label="${esc(g.items.map(label).join(', '))}"><title>${esc(title)}</title><circle cx="${g.x}" cy="${g.y}" r="14" fill="transparent" stroke="none"/><circle class="mark" cx="${g.x}" cy="${g.y}" r="${one?(i>=0?6:5):8.5}" fill="${palette[i]||(one?'#7f9dae':'#567a8f')}" stroke="white"/>${one?'':`<text class="count" x="${g.x}" y="${g.y+3.8}" text-anchor="middle">${g.items.length}</text>`}${names.length?`<text class="name" text-anchor="${end?'end':'start'}" x="${g.x+(end?-7:7)}" y="${ly}">${esc(names.map(c=>c.name).join(', '))}</text>`:''}</g>`}).join('');
+ return `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" class="svg" role="group" aria-label="Labeled memory versus peak bandwidth">
+ <text x="${small?4:10}" y="15">TB/s</text>${[0,1,2,3,4,5].map(i=>`<path stroke="#dce6eb" d="M${L} ${Y(ymax*i/5)}H${Rt}"/><text x="${L-10}" y="${Y(ymax*i/5)+4}" text-anchor="end">${ymax*i/5}</text><text x="${X(xmax*i/5)}" y="${B+21}" text-anchor="middle">${fmt(xmax*i/5)}</text>`).join('')}<text x="${(L+Rt)/2}" y="${H-8}" text-anchor="middle">Labeled memory per device (vendor GB or GiB)</text>${dots}</svg></div>`;
 }
 function catalog(){
  const rows=chips.filter(c=>[c.vendor,c.name,c.kind,c.mem,c.id].join(' ').toLowerCase().includes(query.toLowerCase())&&(s.vendor==='All'||c.vendor===s.vendor)&&(s.access==='All'||c.access===s.access)&&(s.stage==='All'||c.stage===s.stage||(s.stage==='Current releases'&&c.stage==='Released'&&!stale(c))));
- if(s.sort!=='Featured')rows.sort((a,b)=>s.sort==='Bandwidth'?b.bw-a.bw:s.sort==='Year'?b.year-a.year:memory(b)-memory(a));
- return scatter(rows)+`<div class="row"><p>${rows.length} of ${chips.length} records · colored dots show selected devices. Points may overlap. Both metrics required for plotting.</p>${go('signals','See watchlist →')}</div>`+
- table(['Configuration','Year / target','Access','Status','Memory','Bandwidth','Power','Compare'],rows.map(c=>tr([more(c)+`<small>${c.kind} · ${c.mem||'Memory unknown'}</small>`,c.year,c.access,tag(stale(c)?'Stale':c.stage),unit(memory(c)),c.bw?c.bw+' TB/s':'—',c.w?c.w+' W':'—',`<button class="line" data-pick="${c.id}">${picked().includes(c)?'Remove':'+ Add'}</button>`],picked().includes(c))))+(!rows.length?'<div class="call">No matches. Clear the filters to see other products.</div>':'')
+ if(s.sort!=='Featured')rows.sort((a,b)=>s.sort==='Bandwidth'?b.bw-a.bw:s.sort==='Year'?b.year-a.year:b.gb-a.gb);
+ return scatter(rows)+`<div class="row"><p>${rows.length} of ${chips.length} records · colored dots show selected devices. A number means several devices share that spot. Both metrics required for plotting.</p>${go('signals','See watchlist →')}</div>`+
+ table(['Configuration','Year / target','Access','Status','Memory','Bandwidth','Power','Compare'],rows.map((c,i)=>tr([more(c)+`<small>${c.kind} · ${c.mem||'Memory unknown'}</small>`,when(c),c.access,tag(stale(c)?'Stale':c.stage),labeled(c),tb(c),c.w?fmt(c.w)+' W':'—',`<button class="line" data-pick="${c.id}">${picked().includes(c)?'Remove':'+ Add'}</button>`],picked().includes(c),!more8&&i>=12)))+moreButton(rows.length,12)+(!rows.length?'<div class="call">No matches. Clear the filters to see other products.</div>':'')
 }
+// Long lists are shortened on phones only. CSS shows every row on larger screens and in print.
+const moreButton=(n,max)=>!more8&&n>max?`<button class="line showmore" data-more>Show all ${n}</button>`:'';
 function signals(){
  return head('Competitive intelligence','Inference watchlist','Track suppliers that could lower delivered cost or shorten response time. Each entry names the next piece of evidence needed. No performance ranking is implied.')
- +box(`<div class="row"><h2>Signals to monitor</h2><button class="line" data-download="watch">Export JSON ↓</button></div>${group([select('region','Region',options(watch,'region')),select('lever','Potential advantage',['All','Cost','Speed','Both']),`<label>Find a company<input id="search" placeholder="Search watchlist" value="${esc(query)}"></label>`])}<p class="note">Evidence reviewed 24 Dec 2026 · Includes vendor claims and unconfirmed leads. Check regional access, production volumes and independent workload tests before assigning value.</p>`)+`<div id="catalog">${watchCards()}</div>`
+ +box(`<div class="row"><h2>Signals to monitor</h2><button class="line" data-download="watch">Export JSON ↓</button></div>${group([select('region','Region',options(watch,'region')),select('lever','Potential advantage',['All','Cost','Speed','Both']),`<label>Find a company<input id="search" placeholder="Search watchlist" value="${esc(query)}"></label>`])}<p class="note">Evidence reviewed ${span(watch)} · Includes vendor claims and unconfirmed leads. Check regional access, production volumes and independent workload tests before assigning value.</p>`)+`<div id="catalog">${watchCards()}</div>`
 }
 function watchCards(){
  const rows=watch.filter(w=>(s.region==='All'||w.region===s.region)&&(s.lever==='All'||w.lever===s.lever||w.lever==='Both')&&(w.vendor+' '+w.name).toLowerCase().includes(query.toLowerCase()));
- return `<p>${rows.length} candidates · ${watch.length} tracked</p><div class="cards">${rows.map(w=>`<article class="tile"><div class="row">${tag(w.lever==='Both'?'Cost + speed':w.lever,'good')}<small>${w.region}</small></div><h3>${w.vendor}</h3><b>${w.name}</b><p>${w.signal}</p><div class="note"><b>What would confirm it?</b><p>${w.proof}</p></div>${source(w.url,'Review evidence')}</article>`).join('')}</div>`
+ return `<p>${rows.length} candidates · ${watch.length} tracked</p><div class="cards">${rows.map((w,i)=>`<article class="tile${!more8&&i>=8?' extra':''}"><div class="row">${tag(w.lever==='Both'?'Cost + speed':w.lever,'good')}<small>${w.region}</small></div><h3>${w.vendor}</h3><b>${w.name}</b><p>${w.signal}</p><div class="note"><b>What would confirm it?</b><p>${w.proof}</p></div>${source(w.url,'Review evidence')}</article>`).join('')}</div>${moreButton(rows.length,8)}`
 }
 function inference(){
  const opts=chips.filter(c=>c.gb||c.role==='Paired').map(c=>[c.id,label(c)]);
@@ -124,31 +154,33 @@ function inference(){
  +`<div class="actions"><button class="line" data-preset="local">Workstation</button><button class="line" data-preset="server">Single server</button><button class="line" data-preset="cloud">Cloud scale</button>${seg('unit',['GB','GiB'])}</div>`
  +box(`${group([select('model','Model',Object.entries(models).map(([k,m])=>[k,m.name])),select('chip','Device',opts),select('bits','Weight storage',[ [4,'4 bits'],[8,'8 bits'],[16,'16 bits'] ]),num('users','Concurrent sequences',1,1e7,1),num('speed','Output tok/s per user',.01,1e6)])}
  ${group([num('max','Max resident tokens',1,131072,1),num('expected','Expected resident tokens',1,131072,1),num('prompt','Prompt tokens',1,131072,1),num('ttft','First token target · sec',.01,1e5),select('cache','Cache bytes / element',[[2,'2 bytes'],[1,'1 byte']])])}
- ${details('Efficiency, runtime and memory assumptions',group([num('eff','Decode bandwidth · %',1,100),num('mfu','Prefill compute · %',1,100),select('compute','Compute format',['bf16','fp8','int4','fp4']),num('override','Dense peak override · PF/s',0.001,1e6),num('allow','Planning allowance · %',0,200),num('budget','Memory budget · %',1,100),num('shared','Shared prompt · %',0,100),num('accept','Accepted tokens / step',1,10)])+
+ ${details('Efficiency, runtime and memory assumptions',group([num('eff','Decode bandwidth · %',1,100),num('mfu','Prefill compute · %',1,100),select('compute','Compute format',[['bf16','BF16'],['fp8','FP8'],['int4','INT4 · enter peak'],['fp4','FP4 · enter peak']]),num('override','Dense peak override · PF/s',0.001,1e6),num('allow','Planning allowance · %',0,200),num('budget','Memory budget · %',1,100),num('shared','Shared prompt · %',0,100),num('accept','Accepted tokens / step',1,10)])+
  `<p class="note">The default 75% bandwidth and 50% compute are editable planning assumptions informed by ${source('https://haoran-qiu.com/pdf/medha-preprint.pdf#page=11','Medha, Figs. 19–20')}. Measurements vary with sequence length, batch size, hardware and runtime. They are not card-specific benchmarks. A dense peak override must match the selected compute format. The 90% budget is a configurable runtime reservation. Another 15% on weights and cache covers working space, scales and fragmentation.</p>`)}
  `)+`<div id="results">${labResult()}</div>`
  +box(`<div class="row"><h2>Demand to concurrency</h2><button class="line" data-preset="apply">Use calculated sessions ↑</button></div>
  ${group([num('daily','Requests per day',1,1e12,1),num('share','Peak-hour share · %',.01,100),num('out','Output tokens / request',1,131072,1),num('burst','Burst multiplier',1,100)])}
  <div id="demand">${demandResult()}</div><p class="note">Peak hour average × burst factor. Sessions ≈ requests/s × (first token seconds + output length ÷ user speed), rounded up. Separate prompt and generation pools require separate queues. Demand does not establish device count or tail latency.</p>`)
 }
+const compute=pf=>pf>=1?fmt(pf,2)+' PFLOPS':fmt(pf*1000,0)+' TFLOPS';
 function demandResult(){const d=demand(s);return stats([['Peak requests/s',fmt(d.r),'Modeled arrivals'],['Prompt tok/s',fmt(d.input,0),'Prefill demand'],['Output tok/s',fmt(d.output,0),'Decode demand'],['Active sessions',fmt(d.users,0),'Steady state']])}
 function labResult(){
  const c=by(s.chip),m=models[s.model],l=lab(s,c);
+ const other=s.compute==='bf16'?'fp8':'bf16', swap=l.pf==null&&c[other]?` <button class="line" data-set="compute" data-v="${other}">Use published ${other.toUpperCase()} peak</button>`:'';
  const refs=`<p class="note">${source(m.source,'Model configuration')} · ${more(c)} · ${source('https://docs.nvidia.com/dynamo/dev/kv-offload/configure-kvcr-for-v-llm','Cache math')} · ${go('method','Benchmark evidence →','')}</p>`;
  if(s.expected>s.max||s.prompt>s.max)return '<div class="warnbox">Maximum context must cover both the expected resident length and the prompt. Adjust the lengths to continue.</div>';
  if(l.unsupported)return box(`<h2>Architecture-specific sizing required</h2><p>${c.role==='Paired'?c.note:m.detail}</p><p>Cache, memory fit and speed are unverified.</p>${refs}`);
  const d=l.expected, fit=l.devices===1,nominal=l.need<=memory(c);
  const decode=x=>x.peak==null?tag('Unverified'):x.peak<s.speed?tag('Ruled out by bandwidth','warn'):x.estimate<s.speed?tag('Miss at selected efficiency','warn'):tag('Not ruled out · unverified','good');
  const pre=l.time==null?tag('Not computed'):l.time>s.ttft?tag('First token ruled out','warn'):l.planned>s.ttft?tag('Miss at selected efficiency','warn'):tag('Not ruled out · unverified','good');
- return stats([['Planning memory',unit(l.need,1),`Weights + cache + ${s.allow}%`],['Memory budget',unit(l.usable,1),fit?'Fits stated budget':nominal?'Nominal fit only':'Needs multiple devices'],['Decode · tok/s/user',fmt(d.estimate),`Target ${s.speed} · modeled`],['Prefill · seconds',l.planned?fmt(l.planned,3):'—','Optimistic compute time']])
+ return stats([['Planning memory',unit(l.need,1),`Weights + cache + ${s.allow}%`],['Memory budget',unit(l.usable,1),fit?'Fits stated budget':nominal?'Nominal fit only':'Needs multiple devices'],['Decode · tok/s/user',fmt(d.estimate),d.estimate!=null?`Target ${s.speed} · modeled`:!fit?'Needs more than one device':'Bandwidth not published'],l.planned?['Prefill · seconds',fmt(l.planned,3),`Target ${s.ttft} · optimistic compute time`]:['Prefill · compute needed',compute(l.flops/s.ttft*100/s.mfu),!fit?'Per prompt · needs more than one device':`Per prompt for ${s.ttft} s · no published ${s.compute.toUpperCase()} peak`]])
  +box(`<div class="row"><h2>${m.name} on ${label(c)}</h2>${tag(c.stage+' · '+c.access)}</div>
  <div class="stack">${[l.wt,l.cache,l.need-l.wt-l.cache].map((v,i)=>`<div style="width:${100*v/l.need}%;background:${palette[i]}"></div>`).join('')}</div>
  <div class="key">${['Weights','KV cache','Allowance'].map((x,i)=>`<span><i style="background:${palette[i]}"></i>${x} ${unit([l.wt,l.cache,l.need-l.wt-l.cache][i])}</span>`).join('')}</div>
- <div class="${fit?'call':'warnbox'}"><b>${fit?'Fits the modeled budget':nominal?'Fits nominal capacity only':'Exceeds single-device capacity'}</b> · ${unit(memory(c))} nominal. ${fit?'Confirm runtime, format and actual free memory.':`At least ${l.devices} devices by memory alone. Multi-device interconnect, topology, collective latency and sharding unverified. No combined speed estimate.`} ${c.id==='d480'?'Partner ceiling only. Bandwidth unknown.':''}</div>
- <p>${m.type} · ${m.detail} ${s.model==='qwen'?`At this batch size, estimated expert coverage is ${fmt(l.overlap*100)}%.`:''}</p>
+ <div class="${fit?'call':'warnbox'}"><b>${fit?'Fits the modeled budget':nominal?'Fits nominal capacity only':'Exceeds single-device capacity'}</b> · ${labeled(c)} labeled. ${l.devicesIfBinary<l.devices?`If the label is binary, ${l.devicesIfBinary===1?'one device would fit':l.devicesIfBinary+' devices would fit'}.`:''} ${fit?'Confirm runtime, format and actual free memory.':`At least ${l.devices} devices by memory alone. Multi-device interconnect, topology, collective latency and sharding unverified. No combined speed estimate.`} ${c.id==='d480'?'Partner ceiling only. Bandwidth unknown.':''}</div>
+ <p>${m.type} · ${m.detail} ${m.experts?`At this batch size, estimated expert coverage is ${fmt(l.overlap*100)}%. Skewed routing would change the result.`:''}</p>
  ${table(['Decode case','Read / step','Needed TB/s','Peak tok/s/user','Modeled tok/s/user','Verdict'],[[d,'Expected'],[l.full,'Maximum']].map(([x,t])=>tr([t,unit(x.read),fmt(x.required,2),fmt(x.peak),fmt(x.estimate),decode(x)])))}
- <p class="small">${d.read==null?'Expert routing and cache reads require runtime-specific traffic data.':`The batch reads weights once plus each session’s resident cache. Prefix sharing reduces storage. Reads still count every session. One step yields ${s.accept} tokens per user under your assumption. Extra verification cost is excluded.`}</p>
- <h3>Time to first token &nbsp; ${pre}</h3><p>${fmt(l.flops/s.ttft,3)} PFLOPS sustained needed per prompt · ${fmt(l.flops/s.ttft*100/s.mfu,3)} PFLOPS needed at ${s.mfu}% efficiency. ${l.time?`Peak floor ${fmt(l.time,4)} s at ${fmt(l.pf,4)} dense ${s.compute.toUpperCase()} PFLOPS${s.override?' (override)':''}.`:'A matched single-device dense peak is unavailable or the workload exceeds budget.'} Excludes quadratic attention work, queueing, communication and sampling.</p>
+ <p class="small">${`The batch reads weights once plus each session’s resident cache. Prefix sharing reduces storage. Reads still count every session. One step yields ${s.accept} ${s.accept===1?'token':'tokens'} per user under your assumption. Extra verification cost is excluded.`}</p>
+ <h3>Time to first token &nbsp; ${pre}</h3><p>${fmt(l.flops/s.ttft,3)} PFLOPS sustained needed per prompt · ${fmt(l.flops/s.ttft*100/s.mfu,3)} PFLOPS needed at ${s.mfu}% efficiency. ${l.time?`Peak floor ${fmt(l.time,4)} s at ${fmt(l.pf,4)} dense ${s.compute.toUpperCase()} PFLOPS${s.override?' (override)':''}.`:`${!fit?'The workload exceeds one device.':`No published dense ${s.compute.toUpperCase()} peak for this device.`}${swap}`} Excludes quadratic attention work, queueing, communication and sampling.</p>
  <p class="note"><b>Runtime compatibility, end-to-end latency, quality and cost remain unverified.</b> Weight storage and compute precision are independent. This screen assumes support for the selected combination. ${c.id==='8060s'?source('benchmark.md','Download local protocol'):''}</p>${refs}`)
 }
 
@@ -160,7 +192,7 @@ const aws='https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chi
 function pipeline(){
  return head('2017 — 2030','Deployment roadmap','Vendor target years and deployment evidence are separate. The 2030 outlook is an editable energy scenario, independent of the product claims.')
  +box(`<div class="row"><h2>Hardware milestones</h2>${seg('show',['Include targets','Released only'])}</div>
- <div class="timeline">${[[2017,2022],[2023,2025],[2026,2026],[2027,2027],[2028,2029]].map(([a,b])=>{const subset=chips.filter(c=>c.year>=a&&c.year<=b&&(s.show==='Include targets'||c.stage==='Released')).sort((x,y)=>x.year-y.year);return subset.length?`<section class="year"><b>${a===b?a:a+'–'+String(b).slice(-2)}</b>${subset.map(c=>`<p>${more(c)}<small>${c.year} · ${c.stage}</small></p>`).join('')}</section>`:''}).join('')}</div>
+ <div class="timeline">${[[2017,2022],[2023,2025],[2026,2026],[2027,2027],[2028,2029]].map(([a,b])=>{const subset=chips.filter(c=>c.year>=a&&c.year<=b&&(s.show==='Include targets'||c.stage==='Released')).sort((x,y)=>x.year-y.year);return subset.length?`<section class="year"><b>${a===b?a:a+'–'+String(b).slice(-2)}</b>${subset.map(c=>`<p>${more(c)}<small>${c.timing||c.year+' · '+c.stage}</small></p>`).join('')}</section>`:''}).join('')}</div>
  <p class="note">Dates represent product introduction or a vendor’s intended deployment year. Lifecycle describes the checked snapshot. Cloud-only systems may have regional restrictions. No product launch is assumed for 2030.</p>`)
  +box(`<div class="row"><h2>2030 electricity scenarios</h2>${source(gridPower,'IEA baseline')}</div><p>Worldwide data centers, including non-AI loads. Compound the 2025 base of 485 TWh for five years. Adjust the central annual growth rate to test a slower or faster build-out.</p>${group([num('growth','Central annual demand growth · %',-30,60),num('pue','Illustrative PUE',1,4)])}<div id="scenarios">${scenarios()}</div>`)
  +box(`<div class="row"><h2>How targets change</h2>${seg('asof',['2026-01','2026-12'])}</div><p>Trainium4 versus Trainium3 · ${s.asof==='2026-01'?'December 2025 target, at least 6× compute and 4× bandwidth.':'December 2026 update, 10× compute, 5× bandwidth and 2× capacity.'} ${source(aws,'AWS claim history')}</p><p class="note">This selector changes the AWS claim snapshot only. Neither target represents measured, latency-matched throughput.</p>`)
@@ -170,14 +202,14 @@ function scenarios(){
  return table(['Scenario','Growth / year','2030 TWh','Average facility GW','Implied IT GW'],rates.map((r,i)=>tr([['Low','Central','High'][i],fmt(r,2)+'%',fmt(t[i]),fmt(t[i]/8.76),fmt(t[i]/8.76/s.pue)],i===1)))+`<p class="note">Low and high use ±4 percentage points for sensitivity. These are scenarios, not confidence intervals. The IEA projects 950 TWh, equivalent to 108.4 GW of average demand. Peak grid requirements differ.</p>`
 }
 function method(){
- return head('Evidence register','Sources and methods','Source snapshot · December 24, 2026. Open any device in Accelerators for its vendor documents. All projections and site economics are scenarios.')
+ return head('Evidence register','Sources and methods','Evidence checked '+span(chips)+'. Open any device in Accelerators for its vendor documents. All projections and site economics are scenarios.')
  +box(`<h2>What counts as ready?</h2><p>Check production status, actual access, electrical and cooling headroom, workload evidence and delivered cost independently. This Atlas does not assign a composite investment score.</p>
  ${table(['Layer','What the site uses','What still needs proof'],[
- tr(['Hardware','Vendor specifications per device. A GB label of uncertain basis is treated as decimal. GiB and exact MiB are converted to bytes.','Usable memory, delivery allocation and software support.']),
- tr(['Deployment','Minimum of whole racks allowed by power, heat rejection and positions. Apply the density limit and start year.','Grid agreement, redundancy, liquid infrastructure, regional availability and lead times.']),
+ tr(['Hardware','Vendor specifications per device. Tables show the vendor’s label. Fit tests convert GiB and exact MiB to bytes, and treat a GB label of unstated basis as decimal, the cautious reading.','Usable memory, delivery allocation and software support.']),
+ tr(['Deployment','Minimum of whole racks allowed by power, heat rejection and positions. Apply the density limit, liquid or air cooling limits and start year.','Grid agreement, redundancy, liquid infrastructure, regional availability and lead times.']),
  tr(['Inference','Total weights plus per-layer KV cache and allowance. Peak limits and adjustable operating factors are distinct.','Hardware and runtime test with the same model, quality, batch and latency.']),
  tr(['Economics','User-provided costs, average power at active and idle loads and delivered tokens.','Contract pricing, availability, metered load and financial assumptions.'])])}
- <p class="note">All records checked Dec 24, 2026. Current releases exclude evidence older than 120 days. Introduction years can precede retail or cloud availability. Targets are retained separately from availability. Peak BF16 columns exclude unmatched sparse or mixed-format claims.</p>`)
+ <p class="note">Each device carries its own check date and a list of fields its sources did not confirm. ${chips.filter(c=>!c.unconfirmed.length).length} of ${chips.length} have none outstanding. Current releases exclude evidence older than 120 days. Introduction years can precede retail or cloud availability. Targets are retained separately from availability. Peak BF16 and FP8 figures exclude vendor numbers with no stated dense or sparse basis. Where a vendor publishes only a labeled sparse peak, the dense value is half.</p>`)
  +box(`<h2>Two measurements that cannot be ranked together</h2>${table(['Test','Throughput','Workload and gaps'],[
  tr([source(intelBench,'Intel D270'),'2,119.5 output tok/s aggregate','Intel preproduction result. One card, Qwen4-35B-A3B, MXFP4 weights and KV, vLLM, 64 requests, 8,192 in / 1,024 out. Mean first token 2.137 s. Prefix caching enabled, hit rate unknown. MTP acceptance length 2.60.']),
  tr([source(amdBench,'AMD MI455X'),'21,333 tok/s per GPU','AMD-tested DeepSeek-R1 in an MLPerf Offline configuration. Device count, precision and latency target unspecified here. No claim of an independently audited submission.'])])}
@@ -186,17 +218,20 @@ function method(){
  +box(`<h2>Model assumptions and local validation</h2><p>Weight GB = billions of parameters × bits ÷ 8. A dense attention cache stores two tensors per layer, head and token. Decode throughput assumes one batch weight read plus all attended cache bytes each step. Prefill approximates two operations per active parameter per prompt token. No latency or benchmark result is inferred from a peak alone.</p>${Object.entries(models).map(([id,m])=>`<p>${source(m.source,m.name)} · ${m.detail} ${['deep','oss','q4'].includes(id)?source(m.source.split('/blob/')[0],'Model card'):''}</p>`).join('')}
  <div class="call"><b>Windows 11 · Radeon 8060S</b><p>No local measurements yet. Test llama.cpp with Vulkan first, then optionally HIP after confirming support. Use 96 GB graphics / 32 GB host as the reference split and record actual placement.</p><a href="benchmark.md" download>Download the benchmark protocol ↓</a></div>`)
 }
+const day=x=>new Date(x+'T00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+function span(rows){const a=rows.map(r=>r.checked).sort(),b=a.at(-1);return a[0]===b?day(b):day(a[0])+' to '+day(b)}
 const views={outlook,compare,inference,cost,pipeline,signals,method};
-const allowed={page:Object.keys(pages),chip:chips.map(x=>x.id),rack:racks.map(x=>x.id),model:Object.keys(models),compute:['bf16','fp8','int4','fp4'],vendor:options(chips,'vendor'),access:options(chips,'access'),stage:[...options(chips,'stage'),'Current releases'],region:options(watch,'region'),lever:['All','Both','Cost','Speed'],sort:['Featured','Memory','Bandwidth','Year'],metric:['kW per rack','Racks online','Accelerators'],show:['Include targets','Released only'],asof:['2026-01','2026-12'],unit:['GB','GiB'],bits:[4,8,16],cache:[1,2]};
+const allowed={page:Object.keys(pages),chip:chips.map(x=>x.id),rack:racks.map(x=>x.id),model:Object.keys(models),compute:['bf16','fp8','int4','fp4'],vendor:options(chips,'vendor'),access:options(chips,'access'),stage:[...options(chips,'stage'),'Current releases'],region:options(watch,'region'),lever:['All','Both','Cost','Speed'],sort:['Featured','Memory','Bandwidth','Year'],metric:['kW per rack','Racks online','Accelerators'],show:['Include targets','Released only'],asof:['2026-01','2026-12'],unit:['GB','GiB'],liquid:['Yes','No'],bits:[4,8,16],cache:[1,2]};
 function urlState(){
  const params=new URLSearchParams();
  for(const [k,v] of Object.entries(s))if(v!==defaults[k]&&v!==null)params.set(k,v);
  if(query)params.set('q',query);
- return location.pathname+'#'+params;
+ if([...params].length)params.set('v','1.1');
+ return location.pathname+([...params].length?'#'+params:'');
 }
 function restore(){
  s={...defaults};
- const p=new URLSearchParams(location.hash.slice(1));query=(p.get('q')||'').slice(0,120);
+ const p=new URLSearchParams(location.hash.slice(1));if([...p].length&&!p.has('v'))Object.assign(s,legacy);query=(p.get('q')||'').slice(0,120);
  for(const [k,v] of p){
    if(!Object.hasOwn(defaults,k))continue;
    if(k==='pick'){s.pick=[...new Set(v.split(',').filter(by))].slice(0,4).join(',');continue}
@@ -209,31 +244,49 @@ function restore(){
  for(const e of limits.querySelectorAll('input[type=number]'))if(!e.validity.valid)s[e.dataset.key]=defaults[e.dataset.key];
 }
 function sync(){history.replaceState(null,'',urlState())}
+// Rendering replaces the page, so find the same control again by its data attributes.
+function focusKey(){
+ const el=document.activeElement;if(!el||el===document.body)return null;
+ if(el.id)return '#'+el.id;
+ return Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join('')||null;
+}
+function announce(){
+ clearTimeout(liveTimer);
+ liveTimer=setTimeout(()=>{
+  const id=['results','economics','global','catalog','scenarios'].map(x=>$('#'+x)).find(Boolean);if(!id)return;
+  const st=[...id.querySelectorAll('.stat')].map(e=>[...e.children].slice(0,2).map(x=>x.textContent).join(' '));
+  $('#live').textContent=st.length?st.join('. '):id.id==='catalog'?id.querySelector('p')?.textContent||'':'Results updated';
+ },800);
+}
 function render(){
+ const key=focusKey();
+ document.title=(s.page==='outlook'?'':pages[s.page]+' · ')+'Accelerator Atlas · 2030 infrastructure outlook';
+ $('#checked').textContent='Evidence checked '+span(chips);
  $('#nav').innerHTML=Object.entries(pages).map(([id,title])=>`<button data-go="${id}" ${id===s.page?'class="active" aria-current="page"':''}>${title}</button>`).join('');
  $('#app').innerHTML=views[s.page]();sync();
+ if(key){const el=$(key)||$('#app h1');if(el){if(el.tagName==='H1')el.tabIndex=-1;el.focus({preventScroll:true})}}
 }
 function navigate(page){
- if(s.page!==page)query='';
+ if(s.page!==page){query='';more8=false}
  s.page=page;history.pushState(null,'',urlState());render();window.scrollTo(0,0);
 }
 function update(){
  const regions={global:globalMetrics,rackplot:rackPlot,racktable:rackTable,results:labResult,demand:demandResult,economics:costResult,scenarios,catalog:s.page==='signals'?watchCards:catalog};
  for(const [id,f] of Object.entries(regions)){let el=$('#'+id);if(el)el.innerHTML=f()}
- sync();
+ sync();announce();
 }
 function notify(msg){$('#toast').textContent=msg;clearTimeout(observer);observer=setTimeout(()=>$('#toast').textContent='',3200)}
-function modal(html){const d=$('#dialog');d.innerHTML=`<button class="close line" data-close>Close ×</button>${html}`;d.showModal()}
+function modal(html){const d=$('#dialog');if(d.open)d.close();d.innerHTML=`<button class="close line" data-close>Close ×</button>${html}`;d.showModal()}
 function info(c){
  modal(`<div class="label">${c.vendor} · ${c.kind}</div><h2>${c.name}</h2>${tag(c.stage)} ${tag(c.access)} ${tag(c.year)} ${stale(c)?tag('Stale','warn'):''}
- <p>${c.note}</p>${table(['Vendor specification','Value'],[['Role',c.role==='Both'?'Prefill + decode':c.role||'Unknown'],['Labeled capacity',c.gb?c.gb+' '+(c.basis==='GiB'?'GiB':'GB'):'—'],['Planning capacity',unit(memory(c),3)],['Memory format',c.mem||'—'],['Peak bandwidth',c.bw?c.bw+' TB/s':'—'],['Power rating',c.w?c.w+' W':'—'],['Dense BF16 peak',c.bf16?c.bf16+' TFLOPS':'—']].map(row=>tr(row)))}
- <p class="small">Basis · ${c.mib?'Exact observed MiB':c.basis==='Unknown'?'Unspecified, decimal if available':c.basis}. ${[c.gb,c.bw,c.w,c.bf16].filter(x=>x==null).length} of 4 quantitative fields unavailable. Last checked Dec 24, 2026.</p>
+ <p>${c.note}</p>${table(['Vendor specification','Value'],[['Role',c.role==='Both'?'Prefill + decode':c.role||'Unknown'],['Year',when(c)],['Labeled capacity',labeled(c)],['Planning capacity',unit(memory(c),3)],['Memory format',c.mem||'—'],['Peak bandwidth',tb(c)],['Power rating',c.w?fmt(c.w)+' W':'—'],['Dense BF16 peak',c.bf16?fmt(c.bf16)+' TFLOPS':'—'],['Dense FP8 peak',c.fp8?fmt(c.fp8)+' TFLOPS':'—']].map(row=>tr(row)))}
+ <p class="small">Basis · ${c.mib?'Exact observed MiB':c.basis==='Unknown'?'Unspecified, decimal if available':c.basis}. ${[c.gb,c.bw,c.w,c.bf16,c.fp8].filter(x=>x==null).length} of 5 quantitative fields unavailable. Last checked ${day(c.checked)}.${c.fp8_basis?' FP8: '+esc(c.fp8_basis):''}</p>${c.unconfirmed?.length?`<div class="warnbox"><b>Not confirmed by the sources reviewed</b><br>${esc(c.unconfirmed.join(', '))}</div>`:''}
  <p>${sourceList(c)}</p><div class="actions">${c.gb||c.role==='Paired'?`<button class="primary" data-lab="${c.id}">Check inference →</button>`:''}<button data-pick="${c.id}" class="line">${picked().includes(c)?'Remove from comparison':'Add to comparison'}</button></div>`)
 }
 function clearRackCosts(){
  for(const field of ['system','fabric','build','ops','spares','measured','rent'])s[field]=null;
 }
-const presets={retrofit:{mw:40,density:65,cool:30,slots:450,online:2027,rack:'b200'},greenfield:{mw:250,density:275,cool:200,slots:900,online:2029,rack:'mi455x'},local:{chip:'8060s',model:'qwen',users:1,max:8192,expected:4096,prompt:512,bits:4},server:{chip:'d270',model:'llama',users:8,max:32768,expected:32768,prompt:2000,bits:4},cloud:{chip:'tpu8i',model:'oss',users:32,max:32768,expected:8192,prompt:4096,bits:4}};
+const presets={retrofit:{mw:40,density:65,cool:30,slots:450,online:2027,rack:'b200',liquid:'No',air:40},greenfield:{mw:250,density:275,cool:200,slots:900,online:2029,rack:'mi455x',liquid:'Yes',air:40},local:{chip:'8060s',model:'qwen',users:1,max:8192,expected:4096,prompt:512,bits:4},server:{chip:'mi355x',model:'llama',users:8,max:32768,expected:32768,prompt:2000,bits:8},cloud:{chip:'trn3',model:'oss',users:32,max:32768,expected:8192,prompt:4096,bits:4}};
 document.addEventListener('input',e=>{
  const el=e.target,k=el.dataset.key;
  if(el.id==='search'){query=el.value;update();return}
@@ -244,9 +297,9 @@ document.addEventListener('input',e=>{
  update();
 });
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset.key&&!el.validity.valid){el.value=s[el.dataset.key]??'';notify('Outside the input range. Previous value restored.')}});
-document.addEventListener('keydown',e=>{if(e.target.matches('.dot')&&['Enter',' '].includes(e.key)){e.preventDefault();info(by(e.target.dataset.info))}});
+document.addEventListener('keydown',e=>{if(e.target.matches('.dot')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',async e=>{
- const el=e.target.closest('button,[data-info],a[data-go]');if(!el)return;
+ const el=e.target.closest('button,[data-info],[data-group],a[data-go]');if(!el)return;
  const a=el.dataset;e.preventDefault();
  if(a.info)return info(by(a.info));
  if($('#dialog').open)$('#dialog').close();
@@ -255,13 +308,16 @@ document.addEventListener('click',async e=>{
  if(a.lab){s.chip=a.lab;s.override=null;return navigate('inference')}
  if(a.pick){let ids=picked().map(c=>c.id);if(ids.includes(a.pick))ids=ids.filter(x=>x!==a.pick);else if(ids.length<4)ids.push(a.pick);else {modal(`<h2>Replace a device</h2><p>Select the device to replace with ${label(by(a.pick))}.</p>${ids.map(id=>`<button class="line" data-swap="${id}" data-new="${a.pick}">${label(by(id))}</button>`).join(' ')}`);return}s.pick=ids.join(',');render();notify('Comparison updated');return}
  if(a.swap){s.pick=s.pick.split(',').map(x=>x===a.swap?a.new:x).join(',');render();return}
- if(a.set){if(a.set==='rack'&&s.rack!==a.v)clearRackCosts();s[a.set]=a.v;render();return}
+ if(a.set){if(a.set==='rack'&&s.rack!==a.v)clearRackCosts();s[a.set]=a.v;render();announce();return}
+ if('more' in a){more8=true;update();return}
+ if(a.group){return modal(`<h2>Devices at this point</h2><div class="actions">${a.group.split(',').map(id=>`<button class="line" data-info="${id}">${label(by(id))}</button>`).join('')}</div>`)}
  if(a.clean){query='';Object.assign(s,{vendor:'All',stage:'All',access:'All',sort:'Featured'});render();return}
- if(a.preset){if(a.preset==='apply'){const n=demand(s).users;if(n>1e7)return notify('Demand exceeds the lab session limit');s.users=n;window.scrollTo(0,0)}else{if(presets[a.preset].rack)clearRackCosts();Object.assign(s,presets[a.preset]);s.override=null}render();return}
- if(a.download){const blob=new Blob([JSON.stringify({schema:'1.0',checked:'2026-12-24',records:a.download==='chips'?chips:watch},null,2)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=a.download+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);return}
+ if(a.preset){if(a.preset==='apply'){const n=demand(s).users;if(n>1e7)return notify('Demand exceeds the lab session limit');s.users=n;window.scrollTo(0,0)}else{if(presets[a.preset].rack)clearRackCosts();Object.assign(s,presets[a.preset]);s.override=null;if(presets[a.preset].chip)s.compute='bf16'}render();return}
+ if(a.download){const blob=new Blob([JSON.stringify({schema:'1.1',exported:new Date().toISOString().slice(0,10),records:a.download==='chips'?chips:watch},null,2)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=a.download+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);return}
  if(el.id==='reset'){s={...defaults,page:s.page};query='';render();notify('All scenario inputs reset');return}
  if(el.id==='share'){if(['system','fabric','build','ops','spares','measured','rent'].some(k=>s[k]!=null)&&!confirm('This link will include the cost and throughput figures you entered. Copy the complete scenario?'))return;sync();try{await navigator.clipboard.writeText(location.href);notify('Scenario link copied, including your inputs')}catch{modal(`<h2>Scenario link</h2><input readonly value="${esc(location.href)}">`);$('#dialog input').select()}}
 });
+phone.addEventListener('change',()=>{if(s.page==='compare')update()});
 window.addEventListener('popstate',()=>{restore();render()});
 restore();render();
 

@@ -19,7 +19,11 @@ const chips = [
       "https://www.nvidia.com/en-us/data-center/h200/",
       "https://docs.nvidia.com/reference-architectures/hgx-ai-factory-h100-h200-b200/components",
       "https://nvidianews.nvidia.com/news/nvidia-supercharges-hopper-the-worlds-leading-ai-computing-platform"
-    ]
+    ],
+    "fp8": 1979,
+    "fp8_basis": "Published 3,958 TFLOPS is footnoted as sparse; halved.",
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "b200",
@@ -41,7 +45,11 @@ const chips = [
       "https://docs.nvidia.com/reference-architectures/hgx-ai-factory-h100-h200-b200/components",
       "https://www.nvidia.com/en-us/data-center/hgx/",
       "https://nvidianews.nvidia.com/news/nvidia-blackwell-platform-arrives-to-power-a-new-era-of-computing/"
-    ]
+    ],
+    "fp8": 4500,
+    "fp8_basis": "Eight-GPU 72 PFLOPS is footnoted as sparse, dense is half; divided by 16.",
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "rubin",
@@ -62,7 +70,11 @@ const chips = [
     "sources": [
       "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/",
       "https://blogs.nvidia.com/blog/aws-vera-rubin-general-availability-amazon-ec2-agentic-physical-ai/"
-    ]
+    ],
+    "fp8": 17500,
+    "fp8_basis": "FP8/FP6 training 17.5 PFLOPS per GPU, footnoted as a dense specification.",
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "mi350x",
@@ -74,15 +86,21 @@ const chips = [
     "access": "Merchant",
     "role": "Both",
     "gb": 288,
-    "basis": "Unknown",
+    "basis": "GiB",
     "bw": 8,
     "w": 1000,
     "mem": "HBM3E",
     "bf16": 2300,
     "note": "CDNA 4 module. FP8 peaks at 4.6 PFLOPS dense or 9.2 with structured sparsity. Power is total board power.",
     "sources": [
-      "https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html"
-    ]
+      "https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html",
+      "https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html"
+    ],
+    "fp8": 4600,
+    "fp8_basis": "OCP-FP8 4.6 PFLOPS; separate structured-sparsity line is 9.2",
+    "checked": "2026-12-24",
+    "unconfirmed": [],
+    "label": "GB"
   },
   {
     "id": "mi455x",
@@ -99,10 +117,17 @@ const chips = [
     "w": null,
     "mem": "HBM4",
     "bf16": 5000,
-    "note": "CDNA 5. Twelve HBM stacks and 3.6 TB/s of bidirectional scale-up bandwidth. AMD tested offline inference on Helios.",
+    "note": "CDNA 5. Twelve HBM stacks and 3.6 TB/s of bidirectional scale-up bandwidth. AMD reports its own offline inference test.",
     "sources": [
       "https://www.amd.com/en/products/accelerators/instinct/mi400/mi455x.html",
-      "https://newsroom.amd.com/news/amd-advances-instinct-mi400-series-ai-scientific-computing/"
+      "https://newsroom.amd.com/news/amd-advances-instinct-mi400-series-ai-scientific-computing/",
+      "https://www.amd.com/content/dam/amd/en/documents/products/technologies/cdna/amd-cdna5-whitepaper.pdf"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "power rating",
+      "whether the published FP8 figure is dense or sparse"
     ]
   },
   {
@@ -120,12 +145,22 @@ const chips = [
     "w": 350,
     "mem": "LPDDR5X",
     "bf16": null,
-    "note": "Intel tested a preproduction air-cooled PCIe card reporting 163,828 MiB. Its vLLM memory setting was 90%. China configuration remains unknown.",
+    "note": "Intel tested a preproduction air-cooled PCIe card and says customer sampling is underway, with no launch date. Reuters sources expect mass production in Q2 2027.",
     "sources": [
       "https://www.intel.com/content/www/us/en/newsroom/news/data-center/why-intel-gpu-d270-belongs-in-the-hpc-conversation.html",
-      "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html"
+      "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html",
+      "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/intel-accelerates-open-infrastructure-agentic-ai-era.html",
+      "https://www.investing.com/news/stock-market-news/exclusiveintel-wins-major-china-ai-chip-commitments-as-nvidia-falters-5099561"
     ],
-    "mib": 163828
+    "mib": 163828,
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "launch date",
+      "whether the published FP8 figure is dense or sparse"
+    ],
+    "label": "GB",
+    "timing": "2026 preview · 2027 production (reported)"
   },
   {
     "id": "tpu8i",
@@ -146,7 +181,10 @@ const chips = [
     "sources": [
       "https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive",
       "https://cloud.google.com/tpu"
-    ]
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "8060s",
@@ -167,6 +205,11 @@ const chips = [
     "sources": [
       "https://www.amd.com/en/blogs/2025/amd-ryzen-ai-max-395-processor-breakthrough-ai-.html",
       "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "exact launch date"
     ]
   },
   {
@@ -186,8 +229,13 @@ const chips = [
     "bf16": null,
     "note": "Partner design maximum. A specific card, its bandwidth, board power, price and shipment date remain unverified.",
     "sources": [
-      "https://www.intel.com/content/www/us/en/newsroom/news/data-center/why-intel-gpu-d270-belongs-in-the-hpc-conversation.html"
-    ]
+      "https://www.intel.com/content/www/us/en/newsroom/news/data-center/why-intel-gpu-d270-belongs-in-the-hpc-conversation.html",
+      "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/intel-accelerates-open-infrastructure-agentic-ai-era.html"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [],
+    "timing": "2026 announced · no ship date"
   },
   {
     "id": "trn3",
@@ -209,7 +257,11 @@ const chips = [
       "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trainium3.html",
       "https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/",
       "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip"
-    ]
+    ],
+    "fp8": 2517,
+    "fp8_basis": "Neuron lists MXFP8 without a sparse label, while labelling the BF16 2,517 figure sparse; dense by contrast, not stated outright.",
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "ironwood",
@@ -229,8 +281,16 @@ const chips = [
     "note": "Two 96 GiB chiplets form one TPU. The runtime reserves memory. Google lists 2,307 BF16 TFLOPS without an explicit sparsity basis.",
     "sources": [
       "https://docs.cloud.google.com/tpu/docs/tpu7x",
-      "https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads"
-    ]
+      "https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads",
+      "https://docs.cloud.google.com/tpu/docs/release-notes",
+      "https://cloud.google.com/tpu"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "whether the published BF16 and FP8 figures are dense or sparse"
+    ],
+    "timing": "2025 preview · 2026 general availability"
   },
   {
     "id": "maia200",
@@ -251,6 +311,12 @@ const chips = [
     "sources": [
       "https://blogs.microsoft.com/blog/2026/01/26/maia-200-the-ai-accelerator-built-for-inference/",
       "https://blogs.microsoft.com/blog/2026/10/12/microsoft-to-expand-azure-maia-system-to-multi-gigawatt-deployments/"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "whether the published FP8 figure is dense or sparse",
+      "direct customer rental"
     ]
   },
   {
@@ -272,6 +338,11 @@ const chips = [
     "sources": [
       "https://azure.microsoft.com/en-us/blog/deep-dive-into-azure-maia-300-architecture/",
       "https://blogs.microsoft.com/blog/2026/10/12/microsoft-to-expand-azure-maia-system-to-multi-gigawatt-deployments/"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "FP8 peak"
     ]
   },
   {
@@ -293,7 +364,10 @@ const chips = [
     "sources": [
       "https://images.nvidia.com/content/technologies/volta/pdf/tesla-volta-v100-datasheet-letter-fnl-web.pdf",
       "https://nvidianews.nvidia.com/news/nvidia-launches-revolutionary-volta-gpu-platform-fueling-next-era-of-ai-and-high-performance-computing"
-    ]
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "a100",
@@ -313,8 +387,12 @@ const chips = [
     "note": "Ampere. Standard SXM thermal configuration with 600 GB/s NVLink. Custom cooling variants permit higher power.",
     "sources": [
       "https://www.nvidia.com/en-us/data-center/a100/",
-      "https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing"
-    ]
+      "https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing",
+      "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "h100",
@@ -326,7 +404,7 @@ const chips = [
     "access": "Merchant",
     "role": "Both",
     "gb": 80,
-    "basis": "Unknown",
+    "basis": "GiB",
     "bw": 3.35,
     "w": 700,
     "mem": "HBM3",
@@ -335,8 +413,15 @@ const chips = [
     "sources": [
       "https://www.nvidia.com/en-us/data-center/h100/",
       "https://docs.nvidia.com/reference-architectures/hgx-ai-factory-h100-h200-b200/components",
-      "https://nvidianews.nvidia.com/news/nvidia-announces-hopper-architecture-the-next-generation-of-accelerated-computing"
-    ]
+      "https://nvidianews.nvidia.com/news/nvidia-announces-hopper-architecture-the-next-generation-of-accelerated-computing",
+      "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/getting-started-with-mig.html"
+    ],
+    "mib": 81559,
+    "fp8": 1979,
+    "fp8_basis": "Published 3,958 TFLOPS is footnoted as sparse; halved.",
+    "checked": "2026-12-24",
+    "unconfirmed": [],
+    "label": "GB"
   },
   {
     "id": "b300",
@@ -358,6 +443,12 @@ const chips = [
       "https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components",
       "https://www.nvidia.com/en-us/data-center/hgx/",
       "https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning"
+    ],
+    "fp8": 4500,
+    "fp8_basis": "Eight-GPU 72 PFLOPS is footnoted as sparse, dense is half; divided by 16.",
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "power rating"
     ]
   },
   {
@@ -379,7 +470,10 @@ const chips = [
     "sources": [
       "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
       "https://nvidianews.nvidia.com/news/nvidia-rtx-pro-servers-with-blackwell-coming-to-worlds-most-popular-enterprise-systems"
-    ]
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "rtx5500",
@@ -400,6 +494,12 @@ const chips = [
     "sources": [
       "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-5500/",
       "https://www.nvidia.com/content/dam/en-zz/nvidiaweb/products/workstations/professional-desktop-gpus/rtx-pro-5500/workstation-datasheet-rtx-pro-5500-we-nvidia-us-5513311-web.pdf#page=3"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "launch year",
+      "release status"
     ]
   },
   {
@@ -417,11 +517,21 @@ const chips = [
     "w": null,
     "mem": "HBM4e",
     "bf16": null,
-    "note": "NVIDIA’s GTC roadmap targets systems in the second half of 2027. Capacity per GPU remains unconfirmed.",
+    "note": "NVIDIA said in 2025 that systems were due in the second half of 2027. Its 2026 pages reviewed give no date or memory. Press reports differ on capacity (768 GB or 1 TB) and timing.",
     "sources": [
       "https://images.nvidia.com/nvimages/gtc/pdf/GTC2025_Highlights_v2.pdf#page=26",
-      "https://blogs.nvidia.com/blog/nvidia-keynote-at-gtc-2025-ai-news-live-updates/"
-    ]
+      "https://blogs.nvidia.com/blog/nvidia-keynote-at-gtc-2025-ai-news-live-updates/",
+      "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "launch timing in NVIDIA’s 2026 material",
+      "memory type",
+      "capacity",
+      "purchase access"
+    ],
+    "timing": "2027 target"
   },
   {
     "id": "feynman",
@@ -438,9 +548,17 @@ const chips = [
     "w": null,
     "mem": "HBM",
     "bf16": null,
-    "note": "NVIDIA’s roadmap names the architecture and next-generation HBM. No per-GPU memory figures used.",
+    "note": "NVIDIA’s 2026 material names Feynman as the architecture after Vera Rubin. The 2028 date and custom HBM come from press reports of its keynote.",
     "sources": [
-      "https://images.nvidia.com/nvimages/gtc/pdf/GTC2025_Highlights_v2.pdf#page=26"
+      "https://images.nvidia.com/nvimages/gtc/pdf/GTC2025_Highlights_v2.pdf#page=26",
+      "https://blogs.nvidia.com/blog/gtc-2026-news/",
+      "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "launch year",
+      "memory type"
     ]
   },
   {
@@ -453,15 +571,20 @@ const chips = [
     "access": "Merchant",
     "role": "Both",
     "gb": 32,
-    "basis": "Unknown",
+    "basis": "GiB",
     "bw": 1.2,
     "w": 300,
     "mem": "HBM2",
     "bf16": 92.3,
     "note": "First-generation CDNA PCIe card. Three Infinity Fabric links connect accelerators.",
     "sources": [
-      "https://www.amd.com/en/products/accelerators/instinct/mi100.html"
-    ]
+      "https://www.amd.com/en/products/accelerators/instinct/mi100.html",
+      "https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [],
+    "label": "GB"
   },
   {
     "id": "mi250x",
@@ -473,15 +596,20 @@ const chips = [
     "access": "Merchant",
     "role": "Both",
     "gb": 128,
-    "basis": "Unknown",
+    "basis": "GiB",
     "bw": 3.2,
     "w": 560,
     "mem": "HBM2e",
     "bf16": 383,
     "note": "CDNA 2 module with eight Infinity Fabric links. AMD rates the module at 500 W with a 560 W peak.",
     "sources": [
-      "https://www.amd.com/en/products/accelerators/instinct/mi200/mi250x.html"
-    ]
+      "https://www.amd.com/en/products/accelerators/instinct/mi200/mi250x.html",
+      "https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [],
+    "label": "GB"
   },
   {
     "id": "mi210",
@@ -493,7 +621,7 @@ const chips = [
     "access": "Merchant",
     "role": "Both",
     "gb": 64,
-    "basis": "Unknown",
+    "basis": "GiB",
     "bw": 1.6,
     "w": 300,
     "mem": "HBM2e",
@@ -501,8 +629,13 @@ const chips = [
     "note": "CDNA 2 PCIe card. Three Infinity Fabric links and half the memory of MI250X.",
     "sources": [
       "https://www.amd.com/en/products/accelerators/instinct/mi200/mi210.html",
-      "https://www.amd.com/content/dam/amd/en/documents/instinct-business-docs/product-briefs/instinct-mi210-brochure.pdf#page=1"
-    ]
+      "https://www.amd.com/content/dam/amd/en/documents/instinct-business-docs/product-briefs/instinct-mi210-brochure.pdf#page=1",
+      "https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [],
+    "label": "GB"
   },
   {
     "id": "mi300x",
@@ -514,15 +647,21 @@ const chips = [
     "access": "Merchant",
     "role": "Both",
     "gb": 192,
-    "basis": "Unknown",
+    "basis": "GiB",
     "bw": 5.3,
     "w": 750,
     "mem": "HBM3",
     "bf16": 1300,
     "note": "CDNA 3 module with eight Infinity Fabric links. Power is the published peak.",
     "sources": [
-      "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html"
-    ]
+      "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html"
+    ],
+    "fp8": 2610,
+    "fp8_basis": "FP8 2.61 PFLOPS; separate structured-sparsity line is 5.22",
+    "checked": "2026-12-24",
+    "unconfirmed": [],
+    "label": "GB"
   },
   {
     "id": "mi325x",
@@ -534,15 +673,21 @@ const chips = [
     "access": "Merchant",
     "role": "Both",
     "gb": 256,
-    "basis": "Unknown",
+    "basis": "GiB",
     "bw": 6,
     "w": 1000,
     "mem": "HBM3E",
     "bf16": 1300,
     "note": "CDNA 3 adds HBM3E capacity while retaining the MI300X dense BF16 peak.",
     "sources": [
-      "https://www.amd.com/en/products/accelerators/instinct/mi300/mi325x.html"
-    ]
+      "https://www.amd.com/en/products/accelerators/instinct/mi300/mi325x.html",
+      "https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html"
+    ],
+    "fp8": 2610,
+    "fp8_basis": "FP8 2.61 PFLOPS; separate structured-sparsity line is 5.22",
+    "checked": "2026-12-24",
+    "unconfirmed": [],
+    "label": "GB"
   },
   {
     "id": "mi355x",
@@ -554,15 +699,21 @@ const chips = [
     "access": "Merchant",
     "role": "Both",
     "gb": 288,
-    "basis": "Unknown",
+    "basis": "GiB",
     "bw": 8,
     "w": 1400,
     "mem": "HBM3E",
     "bf16": 2500,
     "note": "CDNA 4 module. Same memory and bandwidth as MI350X, with a higher board power limit.",
     "sources": [
-      "https://www.amd.com/en/products/accelerators/instinct/mi350/mi355x.html"
-    ]
+      "https://www.amd.com/en/products/accelerators/instinct/mi350/mi355x.html",
+      "https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html"
+    ],
+    "fp8": 5000,
+    "fp8_basis": "OCP-FP8 5 PFLOPS; separate structured-sparsity line is 10.1",
+    "checked": "2026-12-24",
+    "unconfirmed": [],
+    "label": "GB"
   },
   {
     "id": "mi450x",
@@ -582,7 +733,14 @@ const chips = [
     "note": "AMD offers Helios customers a lower-capacity alternative to MI455X with the same peak memory bandwidth.",
     "sources": [
       "https://www.amd.com/en/products/accelerators/instinct/mi400/mi450x.html",
-      "https://newsroom.amd.com/news/amd-advances-instinct-mi400-series-ai-scientific-computing/"
+      "https://newsroom.amd.com/news/amd-advances-instinct-mi400-series-ai-scientific-computing/",
+      "https://www.amd.com/content/dam/amd/en/documents/products/accelerators/instinct/amd-instinct-mi450x-brochure.pdf"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "power rating",
+      "whether the published FP8 figure is dense or sparse"
     ]
   },
   {
@@ -603,6 +761,13 @@ const chips = [
     "note": "AMD targets 2027 for scientific computing and AI. Memory figures describe a planned configuration.",
     "sources": [
       "https://www.amd.com/en/products/accelerators/instinct/mi400/mi430x.html"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "power rating",
+      "BF16 peak",
+      "FP8 peak"
     ]
   },
   {
@@ -623,7 +788,13 @@ const chips = [
     "note": "AMD plans CDNA 6 and HBM4e for Helios 500. The roadmap includes copper and optical links.",
     "sources": [
       "https://newsroom.amd.com/documents/2026/07/2a710b7d-c107-4639-8855-fa9366f83967.pdf#page=119",
-      "https://ir.amd.com/news-events/press-releases/detail/1294/aai-2026-amd-delivers-full-stack-compute-for-the-agentic-ai-era"
+      "https://ir.amd.com/news-events/press-releases/detail/1294/aai-2026-amd-delivers-full-stack-compute-for-the-agentic-ai-era",
+      "https://ir.amd.com/news-events/press-releases/detail/1272/amd-and-its-partners-share-their-vision-for-ai-everywhere-for-everyone-at-ces-2026"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "copper and optical links tied to MI500 (slide layout ambiguous in text)"
     ]
   },
   {
@@ -645,7 +816,10 @@ const chips = [
     "sources": [
       "https://ir.amd.com/news-events/press-releases/detail/1294/aai-2026-amd-delivers-full-stack-compute-for-the-agentic-ai-era",
       "https://newsroom.amd.com/documents/2026/07/2a710b7d-c107-4639-8855-fa9366f83967.pdf#page=119"
-    ]
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "gaudi2",
@@ -659,14 +833,19 @@ const chips = [
     "gb": 96,
     "basis": "Unknown",
     "bw": 2.45,
-    "w": null,
+    "w": 600,
     "mem": "HBM2e",
-    "bf16": null,
-    "note": "Intel’s architecture paper specifies 48 MB of local SRAM in addition to HBM. The two memory types serve different roles.",
+    "bf16": 432,
+    "note": "Intel’s architecture paper specifies 48 MB of local SRAM in addition to HBM. The two memory types serve different roles. Power is for the OAM card.",
     "sources": [
       "https://cdrdv2-public.intel.com/839363/Intel-Gaudi2-AI-Accelerators-whitepaper.pdf#page=6",
-      "https://download.intel.com/newsroom/2022/corporate/vision/Habana-Gaudi2-Launch-Fact-Sheet.pdf#page=1"
-    ]
+      "https://download.intel.com/newsroom/2022/corporate/vision/Habana-Gaudi2-Launch-Fact-Sheet.pdf#page=1",
+      "https://cdrdv2-public.intel.com/817486/gaudi-3-ai-accelerator-white-paper.pdf"
+    ],
+    "fp8": 865,
+    "fp8_basis": "Matrix-engine (MME) peak from Intel's table. Intel does not print the word dense, and the paper mentions no sparsity.",
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "gaudi3",
@@ -682,11 +861,18 @@ const chips = [
     "bw": 3.7,
     "w": null,
     "mem": "HBM2e",
-    "bf16": null,
-    "note": "Two compute dies share HBM. The design integrates 24 network ports rated at 200 Gb/s each.",
+    "bf16": 1678,
+    "note": "Two compute dies share HBM. The design integrates 24 network ports rated at 200 Gb/s each. Rated up to 900 W as OAM or 600 W as PCIe.",
     "sources": [
       "https://cdrdv2-public.intel.com/817486/gaudi-3-ai-accelerator-white-paper.pdf#page=16",
-      "https://www.intel.com/content/www/us/en/newsroom/news/vision-2024-gaudi-3-ai-accelerator.html"
+      "https://www.intel.com/content/www/us/en/newsroom/news/vision-2024-gaudi-3-ai-accelerator.html",
+      "https://cdrdv2-public.intel.com/817486/gaudi-3-ai-accelerator-white-paper.pdf"
+    ],
+    "fp8": 1678,
+    "fp8_basis": "Matrix-engine (MME) peak. Matches 8 engines x 65,536 MACs x 2 at an implied 1.6 GHz, with no sparse multiplier.",
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "power rating"
     ]
   },
   {
@@ -708,6 +894,11 @@ const chips = [
     "sources": [
       "https://docs.cloud.google.com/tpu/docs/v4",
       "https://cloud.google.com/blog/topics/tpus/google-showcases-cloud-tpu-v4-pods-for-large-model-training"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "dense basis of the 275 TFLOPS BF16 figure"
     ]
   },
   {
@@ -729,6 +920,12 @@ const chips = [
     "sources": [
       "https://docs.cloud.google.com/tpu/docs/v5e",
       "https://cloud.google.com/blog/products/compute/how-cloud-tpu-v5e-accelerates-large-scale-ai-inference"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "2023 GA date",
+      "dense basis of the 197 TFLOPS BF16 figure"
     ]
   },
   {
@@ -750,6 +947,12 @@ const chips = [
     "sources": [
       "https://docs.cloud.google.com/tpu/docs/v5p",
       "https://cloud.google.com/blog/products/ai-machine-learning/introducing-cloud-tpu-v5p-and-ai-hypercomputer"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "2023 general availability date",
+      "whether the published BF16 and FP8 figures are dense or sparse"
     ]
   },
   {
@@ -772,6 +975,11 @@ const chips = [
       "https://docs.cloud.google.com/tpu/docs/tpu7x",
       "https://docs.cloud.google.com/tpu/docs/v6e",
       "https://docs.cloud.google.com/tpu/docs/release-notes"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "whether the published BF16 and FP8 figures are dense or sparse"
     ]
   },
   {
@@ -793,7 +1001,10 @@ const chips = [
     "sources": [
       "https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive",
       "https://cloud.google.com/tpu"
-    ]
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "inf2",
@@ -814,6 +1025,12 @@ const chips = [
     "sources": [
       "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/inferentia2.html",
       "https://aws.amazon.com/blogs/aws/amazon-ec2-inf2-instances-for-low-cost-high-performance-generative-ai-inference-are-now-generally-available/"
+    ],
+    "fp8": 190,
+    "fp8_basis": "AWS cFP8 (configurable FP8), sharing one row with BF16; no sparsity label.",
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "bandwidth: AWS sources imply 0.88 or 0.82 TB/s"
     ]
   },
   {
@@ -835,7 +1052,11 @@ const chips = [
     "sources": [
       "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trainium2.html",
       "https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-ec2-trn2-instances-available/"
-    ]
+    ],
+    "fp8": 1299,
+    "fp8_basis": "Listed apart from the 2,563 sparse figure; dense by contrast, not stated outright.",
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "trn3sr",
@@ -855,7 +1076,10 @@ const chips = [
     "note": "Limited preview. Trainium3 processes prompts and the SRAM accelerator generates tokens. Size both pools and the link together.",
     "sources": [
       "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip"
-    ]
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "trn4",
@@ -875,7 +1099,10 @@ const chips = [
     "note": "AWS targets the second half of 2027. Its bandwidth goal rose from 4× to 5× Trainium3. Absolute figures await confirmation.",
     "sources": [
       "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip"
-    ]
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": []
   },
   {
     "id": "ascend960dt",
@@ -894,7 +1121,15 @@ const chips = [
     "bf16": null,
     "note": "Huawei brought its availability target forward three quarters to Q1 2027. Regional access remains unverified.",
     "sources": [
-      "https://www.huawei.com/en/news/2026/9/hc-wang-keynote"
+      "https://www.huawei.com/en/news/2026/9/hc-wang-keynote",
+      "https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "regional access",
+      "whether the published FP8 figure is dense or sparse",
+      "fp8 for this variant"
     ]
   },
   {
@@ -914,7 +1149,15 @@ const chips = [
     "bf16": null,
     "note": "Huawei moved its availability target forward one quarter to Q3 2027. Regional access remains unverified.",
     "sources": [
-      "https://www.huawei.com/en/news/2026/9/hc-wang-keynote"
+      "https://www.huawei.com/en/news/2026/9/hc-wang-keynote",
+      "https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "regional access",
+      "whether the published FP8 figure is dense or sparse",
+      "fp8 for this variant"
     ]
   },
   {
@@ -932,9 +1175,16 @@ const chips = [
     "w": null,
     "mem": null,
     "bf16": null,
-    "note": "Huawei’s September 2026 roadmap targets a 2028 rollout. Per-chip specifications remain unconfirmed.",
+    "note": "Huawei targets a 2028 rollout. Its 2025 roadmap gave 4 PFLOPS FP8 per chip without a sparsity basis; memory figures are not published.",
     "sources": [
-      "https://www.huawei.com/en/news/2026/9/hc-wang-keynote"
+      "https://www.huawei.com/en/news/2026/9/hc-wang-keynote",
+      "https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "whether the published FP8 figure is dense or sparse",
+      "whether the 2025 figure still holds"
     ]
   },
   {
@@ -955,6 +1205,11 @@ const chips = [
     "note": "Huawei’s September 2026 roadmap targets a 2029 rollout. Per-chip specifications remain unconfirmed.",
     "sources": [
       "https://www.huawei.com/en/news/2026/9/hc-wang-keynote"
+    ],
+    "fp8": null,
+    "checked": "2026-12-24",
+    "unconfirmed": [
+      "per-chip specs"
     ]
   }
 ];
