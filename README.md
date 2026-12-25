@@ -23,8 +23,8 @@ The browser loads structured records from `chips.js` and `watch.js`, calculation
 
 - Accepted the bandwidth, prefill, attention type, memory-unit, precision and quality checks. Unmatched formats and multi-device speed remain unverified. Unsupported hybrid state and paired hardware have no generic sizing.
 - Version 1.1 models decode for DeepSeek-R1 and GPT-OSS 120B with the uniform-routing approximation already used for Qwen3. Version 1.0 withheld it. Skewed routing changes the result, and the lab says so.
-- The air limit of 40 kW per rack is an editable planning assumption, not a sourced standard.
-- Shared links carry a version. Links from version 1.0 omit unchanged inputs, so they load that release's defaults first.
+- The air limit of 40 kW per rack is an editable planning assumption, not a sourced standard. Residual air heat from liquid-cooled racks is not checked.
+- Shared links carry a version. Links from version 1.0 omit unchanged inputs, so they load that release's defaults first. Server packing, FP8 and mixture-of-experts results use the version 1.1 model. A 1.0 link with no changed inputs opens the current defaults.
 - Prioritized grid, cooling and full cost inputs in the first version because the intended audience is evaluating 2030 deployment readiness. Design envelopes have different boundaries and cannot establish efficiency.
 - Used editable planning factors of 75% bandwidth and 50% compute informed by published measurements. They are workload-sensitive assumptions. A measured run on one platform cannot validate another.
 - Kept regional and specialist leads outside quantitative comparisons. Withheld supply certainty, procurement prices and claims of forecast accuracy.

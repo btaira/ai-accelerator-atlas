@@ -50,6 +50,8 @@ check(racks.every(r=>site(defaults,r).count>0),'default site fits every system')
 near(site(defaults,rack('b200')).kw,28.6);
 near(site(defaults,rack('b200')).n,16);
 near(site({...defaults,air:60},rack('b200')).n,32);
+near(site({...defaults,air:60,density:42.9},rack('b200')).n,24);
+check(site({...defaults,air:60,density:42.9},rack('b200')).count>0,'exact density limit fits');
 check(site({...defaults,air:10},rack('b200')).binding==='Air limit','air limit');
 check(['rubin','mi455x','maia300'].every(id=>site({...defaults,liquid:'No'},rack(id)).count===0),'liquid cooling required');
 // Mixture-of-experts reads: one user touches the active set, a very large batch touches everything.

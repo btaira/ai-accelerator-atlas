@@ -62,9 +62,9 @@ function blockedText(s,r,v){
 }
 function rackTable(){
  return box(`<div class="row"><h2>From chip to facility</h2>${go('inference','Test inference →')}</div><p>Three power boundaries per rack, with your shared IT allowance and PUE.</p>
- ${table(['System / source','Access','Chip subtotal','Rack basis','IT incl. shared','Facility','Cooling','2030 limit'],racks.map(r=>{let v=site(s,r);return tr([source(r.url,r.name),r.access,v.chip?fmt(v.chip)+' kW':'Unknown',fmt(v.kw)+' kW',fmt(v.it)+' kW',fmt(v.gross)+' kW',r.cooling,tag(v.binding,v.count?'good':'warn')],s.rack===r.id)}))}
+ ${table(['System / source','Access','Chip subtotal','Rack basis','IT incl. shared','Facility','Cooling','2030 limit'],racks.map(r=>{let v=site(s,r);return tr([source(r.url,r.name),r.access,v.chip!=null?fmt(v.chip)+' kW':'Unknown',fmt(v.kw)+' kW',fmt(v.it)+' kW',fmt(v.gross)+' kW',r.cooling,tag(v.binding,v.count?'good':'warn')],s.rack===r.id)}))}
  ${racks.map(r=>`<p class="small"><b>${r.name}</b> · ${r.basis}</p>`).join('')}
- <p class="note">Chip totals are already inside rack power. This screen assumes site-wide cooling removes all IT heat and treats rack limits as usable after redundancy. Grid, cooling, commissioning and supply feasibility require confirmation. Operational 2030 capacity is conditional on vendor delivery.</p>`);
+ <p class="note">Chip totals are already inside rack power. This screen assumes site-wide cooling removes all IT heat. It does not check the share of heat that liquid-cooled racks still reject to room air. It treats rack limits as usable after redundancy. Grid, cooling, commissioning and supply feasibility require confirmation. Operational 2030 capacity is conditional on vendor delivery.</p>`);
 }
 function cost(){
  return head('Investment model','What does usable capacity cost?','Compare utilization and electricity sensitivity for a single rack. Enter a complete cost stack and matching delivered throughput to unlock cost per million output tokens.')
@@ -78,7 +78,8 @@ function cost(){
 function costResult(){
  const r=chosen(),v=site(s,r),a=economics(s,r,s.util);
  if(s.idle>s.busy)return '<div class="warnbox">Idle power exceeds busy power. Correct the load fractions.</div>';
- return stats([['Annual energy · rack',fmt(a.kwh/1e6,2)+' GWh','At modeled load'],['Electricity · rack / year',usd(a.energy),'No demand charges'],['Owned · $/M output',usd(a.unit),a.unit?'Input scenario':'Missing costs or throughput'],['Cloud · $/M output',usd(a.cloud),a.cloud?'Reserved 8,760 hours':'Missing rent or throughput']])
+ if(!v.n)return `<div class="warnbox"><b>No ${r.name} server fits this rack.</b> ${blockedText(s,r,v)} Change the site assumptions on the 2030 outlook page to model costs.</div>`;
+ return `<p class="small">Rack modeled · ${r.name} · ${v.n} accelerators · ${fmt(v.kw)} kW${v.servers?` · ${v.servers} servers, set by your rack and air limits`:''}</p>`+stats([['Annual energy · rack',fmt(a.kwh/1e6,2)+' GWh','At modeled load'],['Electricity · rack / year',usd(a.energy),'No demand charges'],['Owned · $/M output',usd(a.unit),a.unit?'Input scenario':'Missing costs or throughput'],['Cloud · $/M output',usd(a.cloud),a.cloud?'Reserved 8,760 hours':'Missing rent or throughput']])
  +box(`<h2>Utilization sensitivity · ${r.name}</h2>
  ${table(['Serving load','Annual power bill','Capital / M tokens','Total owned / M','Cloud / M'],[...new Set([30,60,90,s.util])].sort((a,b)=>a-b).map(u=>{let e=economics(s,r,u);return tr([u+'%',usd(e.energy),e.tokens&&e.capital!=null?usd(e.capital*1e6/e.tokens):'—',usd(e.unit),usd(e.cloud)],s.util===u)}))}
  <div class="call">The ${fmt(s.mw)} MW scenario fits <b>${fmt(v.count)} racks</b> under the stated constraints. ${v.count?`Modeled annual facility use is <b>${fmt(v.annual)} GWh</b>. ${a.capex?'Installed capital is '+usd(a.capex*v.count)+'.':'Installed capital requires cost inputs.'}`:'Check the rack limit and grid timing before extrapolating costs.'}</div>
@@ -107,7 +108,7 @@ function comparison(){
 }
 function compare(){
  return head('Hardware evidence','Accelerator comparison','Compare memory, bandwidth, access and power. Change the selection below or choose any point on the chart to see its evidence.')
- +comparison()+box(`<div class="row"><h2>Hardware catalog</h2><div class="actions"><button class="line" data-download="chips">Export JSON ↓</button><button data-clean="chips">Clear filters</button></div></div>
+ +`<div id="picked">${comparison()}</div>`+box(`<div class="row"><h2>Hardware catalog</h2><div class="actions"><button class="line" data-download="chips">Export JSON ↓</button><button data-clean="chips">Clear filters</button></div></div>
  ${group([`<label>Find hardware<input id="search" placeholder="Name, vendor, type" value="${esc(query)}"></label>`,select('vendor','Vendor',options(chips,'vendor')),select('access','Access',options(chips,'access')),select('stage','Lifecycle',[...options(chips,'stage'),'Current releases']),select('sort','Order',['Featured','Year','Memory','Bandwidth'])])}<div id="catalog">${catalog()}</div>`);
 }
 function scatter(rows){
@@ -209,7 +210,7 @@ function method(){
  tr(['Deployment','Minimum of whole racks allowed by power, heat rejection and positions. Apply the density limit, liquid or air cooling limits and start year.','Grid agreement, redundancy, liquid infrastructure, regional availability and lead times.']),
  tr(['Inference','Total weights plus per-layer KV cache and allowance. Peak limits and adjustable operating factors are distinct.','Hardware and runtime test with the same model, quality, batch and latency.']),
  tr(['Economics','User-provided costs, average power at active and idle loads and delivered tokens.','Contract pricing, availability, metered load and financial assumptions.'])])}
- <p class="note">Each device carries its own check date and a list of fields its sources did not confirm. ${chips.filter(c=>!c.unconfirmed.length).length} of ${chips.length} have none outstanding. Current releases exclude evidence older than 120 days. Introduction years can precede retail or cloud availability. Targets are retained separately from availability. Peak BF16 and FP8 figures exclude vendor numbers with no stated dense or sparse basis. Where a vendor publishes only a labeled sparse peak, the dense value is half.</p>`)
+ <p class="note">Each device carries its own check date and lists any claim its sources did not confirm. Blank fields are unpublished or not found. Current releases exclude evidence older than 120 days. Introduction years can precede retail or cloud availability. Targets are retained separately from availability. Peak BF16 and FP8 figures are dense. Where a vendor publishes only a labeled sparse peak, the dense value is half. For AWS and Intel devices the dense reading is inferred from the vendor’s own tables, and each device’s details say how. Google TPU and AMD MI455X/MI450X FP8 figures are left out because their sources do not settle the basis.</p>`)
  +box(`<h2>Two measurements that cannot be ranked together</h2>${table(['Test','Throughput','Workload and gaps'],[
  tr([source(intelBench,'Intel D270'),'2,119.5 output tok/s aggregate','Intel preproduction result. One card, Qwen4-35B-A3B, MXFP4 weights and KV, vLLM, 64 requests, 8,192 in / 1,024 out. Mean first token 2.137 s. Prefix caching enabled, hit rate unknown. MTP acceptance length 2.60.']),
  tr([source(amdBench,'AMD MI455X'),'21,333 tok/s per GPU','AMD-tested DeepSeek-R1 in an MLPerf Offline configuration. Device count, precision and latency target unspecified here. No claim of an independently audited submission.'])])}
@@ -221,7 +222,7 @@ function method(){
 const day=x=>new Date(x+'T00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 function span(rows){const a=rows.map(r=>r.checked).sort(),b=a.at(-1);return a[0]===b?day(b):day(a[0])+' to '+day(b)}
 const views={outlook,compare,inference,cost,pipeline,signals,method};
-const allowed={page:Object.keys(pages),chip:chips.map(x=>x.id),rack:racks.map(x=>x.id),model:Object.keys(models),compute:['bf16','fp8','int4','fp4'],vendor:options(chips,'vendor'),access:options(chips,'access'),stage:[...options(chips,'stage'),'Current releases'],region:options(watch,'region'),lever:['All','Both','Cost','Speed'],sort:['Featured','Memory','Bandwidth','Year'],metric:['kW per rack','Racks online','Accelerators'],show:['Include targets','Released only'],asof:['2026-01','2026-12'],unit:['GB','GiB'],liquid:['Yes','No'],bits:[4,8,16],cache:[1,2]};
+const allowed={page:Object.keys(pages),chip:chips.filter(c=>c.gb||c.role==='Paired').map(x=>x.id),rack:racks.map(x=>x.id),model:Object.keys(models),compute:['bf16','fp8','int4','fp4'],vendor:options(chips,'vendor'),access:options(chips,'access'),stage:[...options(chips,'stage'),'Current releases'],region:options(watch,'region'),lever:['All','Both','Cost','Speed'],sort:['Featured','Memory','Bandwidth','Year'],metric:['kW per rack','Racks online','Accelerators'],show:['Include targets','Released only'],asof:['2026-01','2026-12'],unit:['GB','GiB'],liquid:['Yes','No'],bits:[4,8,16],cache:[1,2]};
 function urlState(){
  const params=new URLSearchParams();
  for(const [k,v] of Object.entries(s))if(v!==defaults[k]&&v!==null)params.set(k,v);
@@ -231,7 +232,9 @@ function urlState(){
 }
 function restore(){
  s={...defaults};
- const p=new URLSearchParams(location.hash.slice(1));if([...p].length&&!p.has('v'))Object.assign(s,legacy);query=(p.get('q')||'').slice(0,120);
+ const p=new URLSearchParams(location.hash.slice(1));
+ const base=!p.has('v')&&[...p.keys()].some(k=>k==='q'||Object.hasOwn(defaults,k))?{...defaults,...legacy}:defaults;
+ s={...base};query=(p.get('q')||'').slice(0,120);
  for(const [k,v] of p){
    if(!Object.hasOwn(defaults,k))continue;
    if(k==='pick'){s.pick=[...new Set(v.split(',').filter(by))].slice(0,4).join(',');continue}
@@ -241,14 +244,15 @@ function restore(){
  // Ignore out-of-range values even if their controls are on a different page.
  const limits=document.createElement('div');
  limits.innerHTML=[outlook,inference,cost,pipeline].map(f=>f()).join('');
- for(const e of limits.querySelectorAll('input[type=number]'))if(!e.validity.valid)s[e.dataset.key]=defaults[e.dataset.key];
+ for(const e of limits.querySelectorAll('input[type=number]'))if(!e.validity.valid)s[e.dataset.key]=base[e.dataset.key];
 }
 function sync(){history.replaceState(null,'',urlState())}
 // Rendering replaces the page, so find the same control again by its data attributes.
 function focusKey(){
  const el=document.activeElement;if(!el||el===document.body)return null;
- if(el.id)return '#'+el.id;
- return Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join('')||null;
+ const region='#'+(el.parentElement?.closest('[id]')?.id||'app');
+ const key=el.id?'#'+el.id:Object.entries(el.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join('');
+ return key?{key:region+' '+key,region}:null;
 }
 function announce(){
  clearTimeout(liveTimer);
@@ -259,12 +263,13 @@ function announce(){
  },800);
 }
 function render(){
- const key=focusKey();
+ const key=focusKey(), open=[...document.querySelectorAll('#app details[open]')].map(d=>d.firstElementChild.textContent);
  document.title=(s.page==='outlook'?'':pages[s.page]+' · ')+'Accelerator Atlas · 2030 infrastructure outlook';
  $('#checked').textContent='Evidence checked '+span(chips);
  $('#nav').innerHTML=Object.entries(pages).map(([id,title])=>`<button data-go="${id}" ${id===s.page?'class="active" aria-current="page"':''}>${title}</button>`).join('');
  $('#app').innerHTML=views[s.page]();sync();
- if(key){const el=$(key)||$('#app h1');if(el){if(el.tagName==='H1')el.tabIndex=-1;el.focus({preventScroll:true})}}
+ for(const d of document.querySelectorAll('#app details'))if(open.includes(d.firstElementChild.textContent))d.open=true;
+ if(key){const el=$(key.key)||(key.region==='#picked'&&$('#picked button'))||$('#app h1');if(el){if(el.tagName==='H1')el.tabIndex=-1;el.focus({preventScroll:true})}}
 }
 function navigate(page){
  if(s.page!==page){query='';more8=false}
@@ -276,24 +281,27 @@ function update(){
  sync();announce();
 }
 function notify(msg){$('#toast').textContent=msg;clearTimeout(observer);observer=setTimeout(()=>$('#toast').textContent='',3200)}
-function modal(html){const d=$('#dialog');if(d.open)d.close();d.innerHTML=`<button class="close line" data-close>Close ×</button>${html}`;d.showModal()}
+function modal(html){const d=$('#dialog');if(d.open)d.close();d.innerHTML=`<button class="close line" data-close>Close ×</button>${html}`;d.querySelector('h2').id='dialog-title';d.showModal()}
 function info(c){
  modal(`<div class="label">${c.vendor} · ${c.kind}</div><h2>${c.name}</h2>${tag(c.stage)} ${tag(c.access)} ${tag(c.year)} ${stale(c)?tag('Stale','warn'):''}
  <p>${c.note}</p>${table(['Vendor specification','Value'],[['Role',c.role==='Both'?'Prefill + decode':c.role||'Unknown'],['Year',when(c)],['Labeled capacity',labeled(c)],['Planning capacity',unit(memory(c),3)],['Memory format',c.mem||'—'],['Peak bandwidth',tb(c)],['Power rating',c.w?fmt(c.w)+' W':'—'],['Dense BF16 peak',c.bf16?fmt(c.bf16)+' TFLOPS':'—'],['Dense FP8 peak',c.fp8?fmt(c.fp8)+' TFLOPS':'—']].map(row=>tr(row)))}
  <p class="small">Basis · ${c.mib?'Exact observed MiB':c.basis==='Unknown'?'Unspecified, decimal if available':c.basis}. ${[c.gb,c.bw,c.w,c.bf16,c.fp8].filter(x=>x==null).length} of 5 quantitative fields unavailable. Last checked ${day(c.checked)}.${c.fp8_basis?' FP8: '+esc(c.fp8_basis):''}</p>${c.unconfirmed?.length?`<div class="warnbox"><b>Not confirmed by the sources reviewed</b><br>${esc(c.unconfirmed.join(', '))}</div>`:''}
  <p>${sourceList(c)}</p><div class="actions">${c.gb||c.role==='Paired'?`<button class="primary" data-lab="${c.id}">Check inference →</button>`:''}<button data-pick="${c.id}" class="line">${picked().includes(c)?'Remove from comparison':'Add to comparison'}</button></div>`)
 }
+const rackCosts=['system','fabric','build','ops','spares','measured','rent'];
 function clearRackCosts(){
- for(const field of ['system','fabric','build','ops','spares','measured','rent'])s[field]=null;
+ for(const field of rackCosts)s[field]=null;
 }
 const presets={retrofit:{mw:40,density:65,cool:30,slots:450,online:2027,rack:'b200',liquid:'No',air:40},greenfield:{mw:250,density:275,cool:200,slots:900,online:2029,rack:'mi455x',liquid:'Yes',air:40},local:{chip:'8060s',model:'qwen',users:1,max:8192,expected:4096,prompt:512,bits:4},server:{chip:'mi355x',model:'llama',users:8,max:32768,expected:32768,prompt:2000,bits:8},cloud:{chip:'trn3',model:'oss',users:32,max:32768,expected:8192,prompt:4096,bits:4}};
 document.addEventListener('input',e=>{
  const el=e.target,k=el.dataset.key;
  if(el.id==='search'){query=el.value;update();return}
  if(!k||!el.validity.valid)return;
+ const servers=site(s,chosen()).servers;
  s[k]=el.value===''?null:typeof defaults[k]==='string'?el.value:Number(el.value);
  if(k==='chip'||k==='compute'){s.override=null;const reset=$('[data-key="override"]');if(reset)reset.value=''}
  if(k==='rack'){clearRackCosts();render();return}
+ if(servers!==site(s,chosen()).servers&&rackCosts.some(f=>s[f]!=null)){clearRackCosts();notify('Servers per rack changed. Rack costs and throughput were cleared.')}
  update();
 });
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset.key&&!el.validity.valid){el.value=s[el.dataset.key]??'';notify('Outside the input range. Previous value restored.')}});
@@ -309,15 +317,19 @@ document.addEventListener('click',async e=>{
  if(a.pick){let ids=picked().map(c=>c.id);if(ids.includes(a.pick))ids=ids.filter(x=>x!==a.pick);else if(ids.length<4)ids.push(a.pick);else {modal(`<h2>Replace a device</h2><p>Select the device to replace with ${label(by(a.pick))}.</p>${ids.map(id=>`<button class="line" data-swap="${id}" data-new="${a.pick}">${label(by(id))}</button>`).join(' ')}`);return}s.pick=ids.join(',');render();notify('Comparison updated');return}
  if(a.swap){s.pick=s.pick.split(',').map(x=>x===a.swap?a.new:x).join(',');render();return}
  if(a.set){if(a.set==='rack'&&s.rack!==a.v)clearRackCosts();s[a.set]=a.v;render();announce();return}
- if('more' in a){more8=true;update();return}
+ if('more' in a){
+  const at=document.querySelectorAll('#catalog .extra').length, all='#catalog tbody tr, #catalog .tile';
+  more8=true;update();
+  const rows=document.querySelectorAll(all);rows[rows.length-at]?.querySelector('button,a')?.focus();return
+ }
  if(a.group){return modal(`<h2>Devices at this point</h2><div class="actions">${a.group.split(',').map(id=>`<button class="line" data-info="${id}">${label(by(id))}</button>`).join('')}</div>`)}
  if(a.clean){query='';Object.assign(s,{vendor:'All',stage:'All',access:'All',sort:'Featured'});render();return}
  if(a.preset){if(a.preset==='apply'){const n=demand(s).users;if(n>1e7)return notify('Demand exceeds the lab session limit');s.users=n;window.scrollTo(0,0)}else{if(presets[a.preset].rack)clearRackCosts();Object.assign(s,presets[a.preset]);s.override=null;if(presets[a.preset].chip)s.compute='bf16'}render();return}
  if(a.download){const blob=new Blob([JSON.stringify({schema:'1.1',exported:new Date().toISOString().slice(0,10),records:a.download==='chips'?chips:watch},null,2)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=a.download+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);return}
  if(el.id==='reset'){s={...defaults,page:s.page};query='';render();notify('All scenario inputs reset');return}
- if(el.id==='share'){if(['system','fabric','build','ops','spares','measured','rent'].some(k=>s[k]!=null)&&!confirm('This link will include the cost and throughput figures you entered. Copy the complete scenario?'))return;sync();try{await navigator.clipboard.writeText(location.href);notify('Scenario link copied, including your inputs')}catch{modal(`<h2>Scenario link</h2><input readonly value="${esc(location.href)}">`);$('#dialog input').select()}}
+ if(el.id==='share'){if(rackCosts.some(k=>s[k]!=null)&&!confirm('This link will include the cost and throughput figures you entered. Copy the complete scenario?'))return;sync();try{await navigator.clipboard.writeText(location.href);notify('Scenario link copied, including your inputs')}catch{modal(`<h2>Scenario link</h2><input readonly value="${esc(location.href)}">`);$('#dialog input').select()}}
 });
 phone.addEventListener('change',()=>{if(s.page==='compare')update()});
-window.addEventListener('popstate',()=>{restore();render()});
+window.addEventListener('popstate',()=>{if($('#dialog').open)$('#dialog').close();restore();render()});
 restore();render();
 

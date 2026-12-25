@@ -53,7 +53,7 @@ const racks=[
 function packed(s,r){
  if(!r.unit)return {n:r.n,kw:r.kw};
  const u=Math.min(r.unit.max,Math.floor(Math.min(s.density,s.air)/r.unit.kw+1e-9));
- return {n:u*r.unit.n,kw:Math.max(1,u)*r.unit.kw,servers:u};
+ return {n:u*r.unit.n,kw:Math.round(Math.max(1,u)*r.unit.kw*1000)/1000,servers:u};
 }
 function site(s,r){
  const p=packed(s,r), air=r.cooling==='Air';

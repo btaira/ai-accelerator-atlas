@@ -74,7 +74,9 @@ const chips = [
     "fp8": 17500,
     "fp8_basis": "FP8/FP6 training 17.5 PFLOPS per GPU, footnoted as a dense specification.",
     "checked": "2026-12-24",
-    "unconfirmed": []
+    "unconfirmed": [
+      "power rating"
+    ]
   },
   {
     "id": "mi350x",
