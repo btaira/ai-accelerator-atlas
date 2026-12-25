@@ -6,6 +6,7 @@ An investor research tool for comparing AI infrastructure readiness through 2030
 
 Open `index.html` in a browser, or run `python -m http.server 8000` from the repository root for shareable HTTP links. No package installation or API key is required. Use `node test.cjs` for the calculation and record checks.
 
+- **How it works** explains how power, cooling, racks, chips, speed and cost connect, using the numbers in the current scenario. It includes guided paths, a cause-and-effect table and a glossary. Every other page opens with the question it answers and a **How to use this page** panel.
 - **2030 outlook** compares four systems under editable constraints. Start with a retrofit or new build. The default is a hypothetical 100 MW site with liquid cooling. Air-cooled servers are packed per rack up to an editable air limit, and liquid-cooled racks need liquid cooling on site. The global demand baseline covers all data centers.
 - **Accelerators** compares up to four devices, with source links on each name. Memory shows the vendor's own label, because most vendors do not say whether GB is binary. A documented binary basis is shown beside the label. The first eight records form the reference set. Filter other devices by access and maturity.
 - **Inference lab** tests model memory, generation bandwidth and first-token compute separately. Mixture-of-experts models assume uniform, independent expert routing. The [local protocol](benchmark.md) covers a Windows Radeon 8060S system. No measurements from that system are included.
@@ -15,9 +16,9 @@ Open `index.html` in a browser, or run `python -m http.server 8000` from the rep
 
 ## Evidence and maintenance
 
-Version 1.1 · 2026-12-24. The catalog contains 46 configurations and the watchlist contains 31 entries. Coverage is selective. Use Git history for source changes. Before refreshing, check the primary sources, then set `checked` and `unconfirmed` on each affected record and update any changed assumptions or conflicting claims. Recheck at least every 120 days. JSON exports contain the evidence snapshot. A source check date is distinct from a product date.
+Version 1.2 · 2026-12-25. Evidence last checked 2026-12-24. The catalog contains 46 configurations and the watchlist contains 31 entries. Coverage is selective. Use Git history for source changes. Before refreshing, check the primary sources, then set `checked` and `unconfirmed` on each affected record and update any changed assumptions or conflicting claims. Recheck at least every 120 days. JSON exports contain the evidence snapshot. A source check date is distinct from a product date.
 
-The browser loads structured records from `chips.js` and `watch.js`, calculations from `engine.js` and interactive views from `app.js`. No model-price feed, analytics or credential storage. The root directory is ready for branch-based GitHub Pages publishing. Keep the publishing branch synchronized with tested releases on main.
+The browser loads structured records from `chips.js` and `watch.js`, calculations from `engine.js`, explanations from `guide.js` and interactive views from `app.js`. No model-price feed, analytics or credential storage. The root directory is ready for branch-based GitHub Pages publishing. Keep the publishing branch synchronized with tested releases on main.
 
 ## Decision record
 
@@ -32,5 +33,6 @@ The browser loads structured records from `chips.js` and `watch.js`, calculation
 
 ## Release history
 
+- **1.2 · 2026-12-25** — Added How it works, help on every page and a glossary. Tests check the cause-and-effect statements against the calculations. No data or calculation changes.
 - **1.1 · 2026-12-24** — Rechecked every device and watchlist entry, with a check date and unconfirmed fields per record. Vendor memory labels, FP8 peaks, cooling type limits, purchasable default system, 2026 electricity price, working lab presets, keyboard focus, screen reader updates, phone navigation and shorter phone lists.
 - **1.0 · 2026-12-24** — Initial interactive deployment comparison, inference lab, cost sensitivity, product history, watchlist and local protocol.
