@@ -1,6 +1,7 @@
 const chips = [
   {
     "id": "h200",
+    "group": "Business AI",
     "vendor": "NVIDIA",
     "name": "H200 SXM",
     "kind": "GPU",
@@ -27,6 +28,7 @@ const chips = [
   },
   {
     "id": "b200",
+    "group": "Frontier",
     "vendor": "NVIDIA",
     "name": "B200 SXM",
     "kind": "GPU",
@@ -53,6 +55,7 @@ const chips = [
   },
   {
     "id": "rubin",
+    "group": "Frontier",
     "vendor": "NVIDIA",
     "name": "Rubin in NVL72",
     "kind": "GPU",
@@ -80,6 +83,7 @@ const chips = [
   },
   {
     "id": "mi350x",
+    "group": "Frontier",
     "vendor": "AMD",
     "name": "Instinct MI350X",
     "kind": "GPU",
@@ -106,6 +110,7 @@ const chips = [
   },
   {
     "id": "mi455x",
+    "group": "Frontier",
     "vendor": "AMD",
     "name": "Instinct MI455X",
     "kind": "GPU",
@@ -134,6 +139,7 @@ const chips = [
   },
   {
     "id": "d270",
+    "group": "Business AI",
     "vendor": "Intel",
     "name": "D270 · 160 GB",
     "kind": "GPU",
@@ -166,6 +172,7 @@ const chips = [
   },
   {
     "id": "tpu8i",
+    "group": "Frontier",
     "vendor": "Google",
     "name": "TPU 8i",
     "kind": "TPU",
@@ -190,6 +197,7 @@ const chips = [
   },
   {
     "id": "8060s",
+    "group": "Local AI",
     "vendor": "AMD",
     "name": "Radeon 8060S",
     "kind": "iGPU",
@@ -216,6 +224,7 @@ const chips = [
   },
   {
     "id": "d480",
+    "group": "Business AI",
     "vendor": "Intel",
     "name": "D270 · up to 480 GB",
     "kind": "GPU",
@@ -241,6 +250,7 @@ const chips = [
   },
   {
     "id": "trn3",
+    "group": "Cloud deployed",
     "vendor": "AWS",
     "name": "Trainium3",
     "kind": "ASIC",
@@ -267,6 +277,7 @@ const chips = [
   },
   {
     "id": "ironwood",
+    "group": "Cloud deployed",
     "vendor": "Google",
     "name": "TPU7x Ironwood",
     "kind": "TPU",
@@ -296,6 +307,7 @@ const chips = [
   },
   {
     "id": "maia200",
+    "group": "Cloud deployed",
     "vendor": "Microsoft",
     "name": "Maia 200",
     "kind": "ASIC",
@@ -323,6 +335,7 @@ const chips = [
   },
   {
     "id": "maia300",
+    "group": "Frontier",
     "vendor": "Microsoft",
     "name": "Maia 300",
     "kind": "ASIC",
@@ -349,6 +362,7 @@ const chips = [
   },
   {
     "id": "v100",
+    "group": "Business AI",
     "vendor": "NVIDIA",
     "name": "V100 SXM2 16 GB",
     "kind": "GPU",
@@ -373,6 +387,7 @@ const chips = [
   },
   {
     "id": "a100",
+    "group": "Business AI",
     "vendor": "NVIDIA",
     "name": "A100 SXM 80 GB",
     "kind": "GPU",
@@ -398,6 +413,7 @@ const chips = [
   },
   {
     "id": "h100",
+    "group": "Business AI",
     "vendor": "NVIDIA",
     "name": "H100 SXM",
     "kind": "GPU",
@@ -427,6 +443,7 @@ const chips = [
   },
   {
     "id": "b300",
+    "group": "Frontier",
     "vendor": "NVIDIA",
     "name": "B300 SXM",
     "kind": "GPU",
@@ -455,6 +472,7 @@ const chips = [
   },
   {
     "id": "rtx6000",
+    "group": "Business AI",
     "vendor": "NVIDIA",
     "name": "RTX PRO 6000 Server",
     "kind": "GPU",
@@ -479,6 +497,7 @@ const chips = [
   },
   {
     "id": "rtx5500",
+    "group": "Local AI",
     "vendor": "NVIDIA",
     "name": "RTX PRO 5500 Workstation",
     "kind": "GPU",
@@ -506,6 +525,7 @@ const chips = [
   },
   {
     "id": "rubinultra",
+    "group": "Frontier",
     "vendor": "NVIDIA",
     "name": "Rubin Ultra",
     "kind": "GPU",
@@ -537,6 +557,7 @@ const chips = [
   },
   {
     "id": "feynman",
+    "group": "Frontier",
     "vendor": "NVIDIA",
     "name": "Feynman",
     "kind": "GPU",
@@ -565,6 +586,7 @@ const chips = [
   },
   {
     "id": "mi100",
+    "group": "Business AI",
     "vendor": "AMD",
     "name": "Instinct MI100",
     "kind": "GPU",
@@ -590,6 +612,7 @@ const chips = [
   },
   {
     "id": "mi250x",
+    "group": "Business AI",
     "vendor": "AMD",
     "name": "Instinct MI250X",
     "kind": "GPU",
@@ -615,6 +638,7 @@ const chips = [
   },
   {
     "id": "mi210",
+    "group": "Business AI",
     "vendor": "AMD",
     "name": "Instinct MI210",
     "kind": "GPU",
@@ -641,6 +665,7 @@ const chips = [
   },
   {
     "id": "mi300x",
+    "group": "Business AI",
     "vendor": "AMD",
     "name": "Instinct MI300X",
     "kind": "GPU",
@@ -667,6 +692,7 @@ const chips = [
   },
   {
     "id": "mi325x",
+    "group": "Business AI",
     "vendor": "AMD",
     "name": "Instinct MI325X",
     "kind": "GPU",
@@ -693,6 +719,7 @@ const chips = [
   },
   {
     "id": "mi355x",
+    "group": "Frontier",
     "vendor": "AMD",
     "name": "Instinct MI355X",
     "kind": "GPU",
@@ -719,6 +746,7 @@ const chips = [
   },
   {
     "id": "mi450x",
+    "group": "Frontier",
     "vendor": "AMD",
     "name": "Instinct MI450X",
     "kind": "GPU",
@@ -747,6 +775,7 @@ const chips = [
   },
   {
     "id": "mi430x",
+    "group": "Frontier",
     "vendor": "AMD",
     "name": "Instinct MI430X",
     "kind": "GPU",
@@ -774,6 +803,7 @@ const chips = [
   },
   {
     "id": "mi500",
+    "group": "Frontier",
     "vendor": "AMD",
     "name": "Instinct MI500 series",
     "kind": "GPU",
@@ -801,6 +831,7 @@ const chips = [
   },
   {
     "id": "mi600",
+    "group": "Frontier",
     "vendor": "AMD",
     "name": "Instinct MI600 series",
     "kind": "GPU",
@@ -825,6 +856,7 @@ const chips = [
   },
   {
     "id": "gaudi2",
+    "group": "Business AI",
     "vendor": "Intel",
     "name": "Gaudi 2",
     "kind": "ASIC",
@@ -851,6 +883,7 @@ const chips = [
   },
   {
     "id": "gaudi3",
+    "group": "Business AI",
     "vendor": "Intel",
     "name": "Gaudi 3",
     "kind": "ASIC",
@@ -879,6 +912,7 @@ const chips = [
   },
   {
     "id": "tpu4",
+    "group": "Cloud deployed",
     "vendor": "Google",
     "name": "TPU v4",
     "kind": "TPU",
@@ -905,6 +939,7 @@ const chips = [
   },
   {
     "id": "tpu5e",
+    "group": "Cloud deployed",
     "vendor": "Google",
     "name": "TPU v5e",
     "kind": "TPU",
@@ -932,6 +967,7 @@ const chips = [
   },
   {
     "id": "tpu5p",
+    "group": "Cloud deployed",
     "vendor": "Google",
     "name": "TPU v5p",
     "kind": "TPU",
@@ -959,6 +995,7 @@ const chips = [
   },
   {
     "id": "trillium",
+    "group": "Cloud deployed",
     "vendor": "Google",
     "name": "TPU v6e Trillium",
     "kind": "TPU",
@@ -986,6 +1023,7 @@ const chips = [
   },
   {
     "id": "tpu8t",
+    "group": "Frontier",
     "vendor": "Google",
     "name": "TPU 8t",
     "kind": "TPU",
@@ -1010,6 +1048,7 @@ const chips = [
   },
   {
     "id": "inf2",
+    "group": "Cloud deployed",
     "vendor": "AWS",
     "name": "Inferentia2",
     "kind": "ASIC",
@@ -1037,6 +1076,7 @@ const chips = [
   },
   {
     "id": "trn2",
+    "group": "Cloud deployed",
     "vendor": "AWS",
     "name": "Trainium2",
     "kind": "ASIC",
@@ -1062,6 +1102,7 @@ const chips = [
   },
   {
     "id": "trn3sr",
+    "group": "Frontier",
     "vendor": "AWS",
     "name": "Trainium3SR system",
     "kind": "System",
@@ -1085,6 +1126,7 @@ const chips = [
   },
   {
     "id": "trn4",
+    "group": "Frontier",
     "vendor": "AWS",
     "name": "Trainium4",
     "kind": "ASIC",
@@ -1108,6 +1150,7 @@ const chips = [
   },
   {
     "id": "ascend960dt",
+    "group": "Frontier",
     "vendor": "Huawei",
     "name": "Ascend 960DT",
     "kind": "NPU",
@@ -1136,6 +1179,7 @@ const chips = [
   },
   {
     "id": "ascend960pr",
+    "group": "Frontier",
     "vendor": "Huawei",
     "name": "Ascend 960PR",
     "kind": "NPU",
@@ -1164,6 +1208,7 @@ const chips = [
   },
   {
     "id": "ascend970",
+    "group": "Frontier",
     "vendor": "Huawei",
     "name": "Ascend 970",
     "kind": "NPU",
@@ -1191,6 +1236,7 @@ const chips = [
   },
   {
     "id": "ascend980",
+    "group": "Frontier",
     "vendor": "Huawei",
     "name": "Ascend 980",
     "kind": "NPU",

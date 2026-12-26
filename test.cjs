@@ -2,8 +2,8 @@
 const vm=require('node:vm'), fs=require('node:fs'), assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
 const app=read('app.js');
-const {chips,watch,racks,lab,kvGB,memory,site,demand,economics,stale,defaults,legacy}=
- vm.runInNewContext([read('chips.js'),read('watch.js'),read('engine.js'),app.slice(0,app.indexOf('// Version 1.0 links'))+app.match(/const legacy=.*;/)[0], '({chips,watch,racks,lab,kvGB,memory,site,demand,economics,stale,defaults,legacy})'].join('\n'));
+const {chips,watch,racks,models,deviceGroups,modelGroups,lab,kvGB,memory,site,demand,economics,stale,defaults,legacy}=
+ vm.runInNewContext([read('chips.js'),read('watch.js'),read('engine.js'),app.slice(0,app.indexOf('// Version 1.0 links'))+app.match(/const legacy=.*;/)[0], '({chips,watch,racks,models,deviceGroups,modelGroups,lab,kvGB,memory,site,demand,economics,stale,defaults,legacy})'].join('\n'));
 let tested=0;
 function check(x,what){assert.ok(x,what);tested++}
 function near(a,b,e=.0001){check(Math.abs(a-b)<e,`${a} expected ${b}`)}
@@ -46,7 +46,52 @@ near(site(old,rack('rubin')).count,0);
 near(site(old,rack('b200')).count,600);
 // v1.1 defaults: every reference system fits, and grid power binds the liquid-cooled ones.
 near(site(defaults,rack('rubin')).count,Math.floor(100000/(227*1.08*1.3)));
-check(racks.every(r=>site(defaults,r).count>0),'default site fits every system');
+check(racks.length===12&&new Set(racks.map(r=>r.id)).size===12,'twelve unique rack entries');
+check(racks.filter(r=>r.kw).length===5&&racks.filter(r=>r.kw).every(r=>site(defaults,r).count>0),'published systems fit');
+for(const r of racks.filter(r=>!r.kw)){
+ const v=site(defaults,r);
+ check(v.pending&&v.count===null&&v.devices===null&&v.gross===null&&economics(defaults,r,60).energy===null,'unknown power '+r.id);
+ check(new URL(r.url).protocol==='https:'&&(!r.url2||new URL(r.url2).protocol==='https:'),'rack sources '+r.id);
+}
+const sim=(id,inputs)=>site({...defaults,...inputs},rack(id));
+near(sim('ironwood',{ironwoodKw:100}).devices,600*64);
+check(sim('tpu4',{ironwoodKw:100}).pending,'no cross-system assumptions');
+check(sim('tpu8i',{tpu8iKw:100}).pending&&sim('tpu8t',{tpu8tKw:100,tpu8tChips:4.2}).pending,'pods do not specify cabinet counts');
+near(sim('tpu8i',{tpu8iKw:100,tpu8iChips:32,slots:1}).devices,32);
+near(sim('ironwood',{ironwoodKw:100,liquid:'No'}).count,0);
+for(const [id,n] of [['trn2',32],['trn3g1',32],['trn3g2',72]]){
+ const x={[id+'Kw']:100};
+ check(sim(id,x).pending,'cooling required '+id);
+ near(sim(id,{...x,[id+'Cooling']:'Air'}).count,0);
+ x[id+'Cooling']='Liquid';
+ near(sim(id,{...x,slots:3}).devices,2*n);
+ near(sim(id,{...x,slots:1}).count,0);
+ near(sim(id,{...x,mw:1,other:0,pue:2}).count,4);
+ near(sim(id,{...x,cool:1,other:0,[id+'Kw']:200}).count,4);
+}
+near(sim('trn3g2',{trn3g2Kw:120,trn3g2Cooling:'Liquid',mw:1.6848}).count,10);
+near(sim('trn3g2',{trn3g2Kw:120,trn3g2Cooling:'Liquid',mw:1.6847999}).count,8);
+check(run({prompt:1024,expected:100}).unsupported,'prompt included in expected context');
+check(run({},'feynman').unsupported,'unknown capacity does not produce device counts');
+const modelList=Object.values(models),hosted=modelList.filter(m=>m.api);
+check(modelList.length===26&&hosted.length===12&&new Set(hosted.map(m=>m.api)).size===12,'26 models, 12 distinct APIs');
+check(modelList.every(m=>modelGroups.includes(m.group)&&m.source.startsWith('https://')),'grouped sourced models');
+check(deviceGroups.every(g=>chips.some(c=>c.group===g))&&chips.every(c=>deviceGroups.includes(c.group)),'all devices grouped');
+check(chips.filter(c=>c.group==='Cloud deployed').every(c=>c.access==='Cloud'&&c.stage==='Released'),'cloud deployed excludes pipeline');
+for(const [model,m] of Object.entries(models)){
+ if(m.api)check(m.context&&m.output&&m.provider&&run({model}).unsupported,'API without chip inference '+model);
+ else if(m.total)near(run({model,bits:8}).wt,m.total);
+}
+near(kvGB('kimi',4096,2),61*576*4096*2/1e9);
+near(kvGB('coder',4096,2),62*8*128*4096*4/1e9);
+near(kvGB('oss20',256,2),2*12*8*64*2*384/1e9);
+near(kvGB('oss20',200,2,256),2*12*8*64*2*272/1e9);
+check(run({model:'q06',max:32769}).unsupported,'native context guard');
+const referenceRun={model:'q8',users:1,bits:8,expected:4096,max:4096};
+for(const c of chips.filter(c=>c.gb&&c.bw&&c.role==='Both')){
+ near(run(referenceRun,c.id).expected.estimate,c.bw*750/(8.2+36*8*128*4*4096/1e9));
+}
+check(run(referenceRun,'d480').expected.estimate===null,'no bandwidth means no reference rate');
 near(site(defaults,rack('b200')).kw,28.6);
 near(site(defaults,rack('b200')).n,16);
 near(site({...defaults,air:60},rack('b200')).n,32);
@@ -79,6 +124,16 @@ check(pageIds[0]==='guide'&&defaults.page==='guide'&&legacy.page==='outlook','gu
 check(guideText.TOUR.map(t=>t.page).join()===pageIds.slice(1).join(),'tour visits every page in menu order');
 check(guideText.TOUR.some(t=>t.see.includes(`${chips.length} devices`))&&guideText.TOUR.some(t=>t.see.startsWith(`${watch.length} companies`)),'tour counts match the data');
 check([...guideText.EFFECTS.map(e=>e.page),...guideText.PATHS.flatMap(p=>p[2].map(x=>x[0]))].every(p=>pageIds.includes(p)),'guide links resolve');
+const cover=vm.runInNewContext(read('guide.js')+';fieldGuide()',{
+ racks,chips,models,watch,pages:Object.fromEntries(pageIds.map(p=>[p,p])),go:()=>''
+});
+const css=read('style.css');
+check([...cover.matchAll(/data-go="(\w+)" class="chapter/g)].map(m=>m[1]).join()===pageIds.slice(1).join(),'chapter cards link to every stop in order');
+for(const page of pageIds.slice(1))check(cover.includes('vignette art-'+page),'chapter art for '+page);
+for(const label of [racks.length+' rack systems',chips.length+' accelerators',Object.keys(models).length+' models',watch.length+' watchlist entries'])check(cover.includes(label),'cover reflects '+label);
+for(const path of ['grid.webp','preview.jpg',...Array.from(css.matchAll(/url\((art\/[^)]+)\)/g),m=>m[1])]){
+ check(fs.statSync(__dirname+'/'+path).size>0,'offline asset '+path);
+}
 const R=rack('rubin'), S=o=>site({...defaults,...o},R), B=o=>run(o,'b200'), costs=o=>economics({...fixture,rate:9.14,...o},R,o.util??60);
 const effects={
  pue:()=>S({pue:1.5}).gridRacks<S({}).gridRacks&&S({pue:1.5}).coolingRacks===S({}).coolingRacks&&costs({pue:1.5}).energy>costs({}).energy,
