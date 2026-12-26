@@ -1,10 +1,10 @@
 
 'use strict';
 const $=q=>document.querySelector(q), by=id=>chips.find(c=>c.id===id);
-const pages={outlook:'2030 outlook',guide:'How it works',compare:'Accelerators',inference:'Inference lab',cost:'Economics',pipeline:'Roadmap',signals:'Watchlist',method:'Methods'};
-const defaults={page:'outlook',rack:'rubin',mw:100,cool:90,slots:600,online:2028,density:275,air:40,liquid:'Yes',pue:1.3,other:8,busy:85,idle:30,util:60,rate:9.14,system:null,fabric:null,build:null,ops:null,spares:null,life:5,residual:0,measured:null,rent:null,model:'llama',chip:'b200',bits:4,cache:2,users:8,shared:0,allow:15,expected:32768,max:32768,prompt:2000,out:500,ttft:2,speed:20,accept:1,eff:75,mfu:50,compute:'bf16',override:null,budget:90,daily:1000000,share:15,burst:1,unit:'GB',access:'All',vendor:'All',stage:'All',sort:'Featured',region:'All',lever:'All',show:'Include targets',growth:14.4,asof:'2026-12',metric:'kW per rack',pick:'d270,b200,mi455x,tpu8i'};
+const pages={guide:'How it works',outlook:'2030 outlook',compare:'Accelerators',inference:'Inference lab',cost:'Economics',pipeline:'Roadmap',signals:'Watchlist',method:'Methods'};
+const defaults={page:'guide',rack:'rubin',mw:100,cool:90,slots:600,online:2028,density:275,air:40,liquid:'Yes',pue:1.3,other:8,busy:85,idle:30,util:60,rate:9.14,system:null,fabric:null,build:null,ops:null,spares:null,life:5,residual:0,measured:null,rent:null,model:'llama',chip:'b200',bits:4,cache:2,users:8,shared:0,allow:15,expected:32768,max:32768,prompt:2000,out:500,ttft:2,speed:20,accept:1,eff:75,mfu:50,compute:'bf16',override:null,budget:90,daily:1000000,share:15,burst:1,unit:'GB',access:'All',vendor:'All',stage:'All',sort:'Featured',region:'All',lever:'All',show:'Include targets',growth:14.4,asof:'2026-12',metric:'kW per rack',pick:'d270,b200,mi455x,tpu8i'};
 // Version 1.0 links omitted values equal to the defaults of that release. Restore those first.
-const legacy={rack:'maia300',density:200,air:60,rate:8.51,chip:'d270'};
+const legacy={page:'outlook',rack:'maia300',density:200,air:60,rate:8.51,chip:'d270'};
 let s={...defaults}, query='',observer=false,more8=false,liveTimer;
 const phone=matchMedia('(max-width:760px)');
 const fmt=(x,d=1)=>x==null||!isFinite(x)?'—':Number(x).toLocaleString('en-US',{maximumFractionDigits:d});
@@ -28,8 +28,7 @@ const gridPower='https://www.iea.org/reports/key-questions-on-energy-and-ai/exec
 const rackOptions=()=>select('rack','Reference system',racks.map(r=>[r.id,r.vendor+' '+r.name+(r.access==='Cloud only'?' (cloud only)':'')]));
 const chosen=()=>racks.find(r=>r.id===s.rack);
 function outlook(){
-return `<section class="hero"><div><div class="eyebrow">Investor research &nbsp; / &nbsp; 2030</div><h1>AI infrastructure<br>readiness</h1><p>See which AI systems fit a power budget, where cooling becomes a constraint and what it takes to deliver inference at scale.</p><div class="actions"><button class="primary" data-scroll="site">Test a site ↓</button>${go('compare','Compare chips →')}${go('guide','How it works →')}</div></div></section>
-<div id="global">${globalMetrics()}</div>
+return head('Site readiness','2030 outlook','See which AI systems fit a power budget, where cooling becomes a constraint and what it takes to deliver inference at scale.')+`<div id="global">${globalMetrics()}</div>
 <div id="site" class="split"><div id="rackplot">${rackPlot()}</div>
 ${box(`<div class="row"><h2>Site assumptions</h2>${tag('Editable')}</div>${group([num('mw','Grid supply · MW',1),num('density','Rack limit · kW',1),num('cool','Cooling · MW thermal',1),select('liquid','Liquid cooling at racks',['Yes','No']),num('air','Air cooling limit · kW/rack',1,200),num('slots','Rack positions',1,1e6,1),num('pue','Design PUE',1,4),num('other','Other IT · %',0,200),num('online','Grid online · year',2026,2040,1),rackOptions()],true)}
 <p class="note">Hypothetical site. The air limit is a planning assumption, so replace it with your facility’s design value. Other IT covers shared network and storage loads. PUE applies once. ${source(pueRef,'PUE context')}</p><div class="actions"><button data-preset="retrofit" class="line">Retrofit</button><button data-preset="greenfield" class="line">New build</button></div>`)}</div>
@@ -221,19 +220,19 @@ function method(){
 }
 const day=x=>new Date(x+'T00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 function span(rows){const a=rows.map(r=>r.checked).sort(),b=a.at(-1);return a[0]===b?day(b):day(a[0])+' to '+day(b)}
-const views={outlook,guide,compare,inference,cost,pipeline,signals,method};
+const views={guide,outlook,compare,inference,cost,pipeline,signals,method};
 const allowed={page:Object.keys(pages),chip:chips.filter(c=>c.gb||c.role==='Paired').map(x=>x.id),rack:racks.map(x=>x.id),model:Object.keys(models),compute:['bf16','fp8','int4','fp4'],vendor:options(chips,'vendor'),access:options(chips,'access'),stage:[...options(chips,'stage'),'Current releases'],region:options(watch,'region'),lever:['All','Both','Cost','Speed'],sort:['Featured','Memory','Bandwidth','Year'],metric:['kW per rack','Racks online','Accelerators'],show:['Include targets','Released only'],asof:['2026-01','2026-12'],unit:['GB','GiB'],liquid:['Yes','No'],bits:[4,8,16],cache:[1,2]};
 function urlState(){
  const params=new URLSearchParams();
  for(const [k,v] of Object.entries(s))if(v!==defaults[k]&&v!==null)params.set(k,v);
  if(query)params.set('q',query);
- if([...params].length)params.set('v','1.1');
+ if([...params].length)params.set('v','1.3');
  return location.pathname+([...params].length?'#'+params:'');
 }
 function restore(){
  s={...defaults};
  const p=new URLSearchParams(location.hash.slice(1));
- const base=!p.has('v')&&[...p.keys()].some(k=>k==='q'||Object.hasOwn(defaults,k))?{...defaults,...legacy}:defaults;
+ const base=!p.has('v')&&[...p.keys()].some(k=>k==='q'||Object.hasOwn(defaults,k))?{...defaults,...legacy}:p.get('v')==='1.1'?{...defaults,page:'outlook'}:defaults; // Before 1.3 the outlook was the opening page.
  s={...base};query=(p.get('q')||'').slice(0,120);
  for(const [k,v] of p){
    if(!Object.hasOwn(defaults,k))continue;
@@ -264,10 +263,10 @@ function announce(){
 }
 function render(){
  const key=focusKey(), open=[...document.querySelectorAll('#app details[open]')].map(d=>d.firstElementChild.textContent);
- document.title=(s.page==='outlook'?'':pages[s.page]+' · ')+'Accelerator Atlas · 2030 infrastructure outlook';
+ document.title=(s.page==='guide'?'':pages[s.page]+' · ')+'Accelerator Atlas · 2030 infrastructure outlook';
  $('#checked').textContent='Evidence checked '+span(chips);
  $('#nav').innerHTML=Object.entries(pages).map(([id,title])=>`<button data-go="${id}" ${id===s.page?'class="active" aria-current="page"':''}>${title}</button>`).join('');
- $('#app').innerHTML=views[s.page]();$('#app .hero,#app .head').insertAdjacentHTML('afterend',helpPanel(s.page));sync();
+ $('#app').innerHTML=views[s.page]();$('#app .hero,#app .head').insertAdjacentHTML('afterend',helpPanel(s.page));$('#app').insertAdjacentHTML('beforeend',tourNav(s.page));sync();
  for(const d of document.querySelectorAll('#app details'))if(open.includes(d.firstElementChild.textContent))d.open=true;
  if(key){const el=$(key.key)||(key.region==='#picked'&&$('#picked button'))||$('#app h1');if(el){if(el.tagName==='H1')el.tabIndex=-1;el.focus({preventScroll:true})}}
 }
