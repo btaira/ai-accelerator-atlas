@@ -72,10 +72,13 @@ near(economics(fixture,m,30).unit/economics(fixture,m,90).unit,3);
 check(economics(fixture,m,90).kwh>0,'free electricity still uses energy');
 check(stale({checked:'2026-01-01'},Date.parse('2026-05-02')),'stale evidence');
 // The guide's cause-and-effect statements must match the calculations.
-const guideText=vm.runInNewContext(read('guide.js')+';({HELP,EFFECTS,PATHS,GLOSSARY})');
+const guideText=vm.runInNewContext(read('guide.js')+';({HELP,TOUR,EFFECTS,PATHS,GLOSSARY})');
 const pageIds=[...app.match(/const pages=\{(.*?)\};/)[1].matchAll(/(\w+):'/g)].map(x=>x[1]);
 check(pageIds.every(p=>p==='guide'||guideText.HELP[p]),'every page has help');
-check([...Object.values(guideText.HELP).map(h=>h.next[0]),...guideText.EFFECTS.map(e=>e.page),...guideText.PATHS.flatMap(p=>p[2].map(x=>x[0]))].every(p=>pageIds.includes(p)),'guide links resolve');
+check(pageIds[0]==='guide'&&defaults.page==='guide'&&legacy.page==='outlook','guide opens first, older links keep the outlook');
+check(guideText.TOUR.map(t=>t.page).join()===pageIds.slice(1).join(),'tour visits every page in menu order');
+check(guideText.TOUR.some(t=>t.see.includes(`${chips.length} devices`))&&guideText.TOUR.some(t=>t.see.startsWith(`${watch.length} companies`)),'tour counts match the data');
+check([...guideText.EFFECTS.map(e=>e.page),...guideText.PATHS.flatMap(p=>p[2].map(x=>x[0]))].every(p=>pageIds.includes(p)),'guide links resolve');
 const R=rack('rubin'), S=o=>site({...defaults,...o},R), B=o=>run(o,'b200'), costs=o=>economics({...fixture,rate:9.14,...o},R,o.util??60);
 const effects={
  pue:()=>S({pue:1.5}).gridRacks<S({}).gridRacks&&S({pue:1.5}).coolingRacks===S({}).coolingRacks&&costs({pue:1.5}).energy>costs({}).energy,

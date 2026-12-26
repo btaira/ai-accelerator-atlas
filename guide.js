@@ -7,37 +7,37 @@ const HELP={
   answers:'How many racks of each AI system could this site run by 2030, and what stops it from running more?',
   steps:['Pick <b>Retrofit</b> or <b>New build</b> to load a starting site, or type your own numbers under Site assumptions.','Choose a system in <b>Rack readiness</b>. The red line on each bar is the most power one rack position can take.','Read the colored box below the bars. It names the limit you hit first.','Raise only that limit and watch which one takes over. That shows where the next dollar of construction would matter.'],
   terms:[['Grid supply','Power the utility delivers to the whole site, in megawatts.'],['Rack limit','The most power one rack position can deliver, in kilowatts. A rack that needs more cannot be installed there, however much grid power is spare.'],['Cooling','Heat the site can remove. Nearly every watt a chip uses becomes heat.'],['Air cooling limit','Heat one air-cooled rack can shed. It decides how many DGX B200 servers fit in a rack.'],['Design PUE','Total facility power divided by computer power. At 1.3, every 1 MW of computing needs 1.3 MW from the grid.'],['Other IT','Shared network and storage load, as a percentage added to each rack.'],['Grid online','Year the power arrives. Nothing counts after 2030.']],
-  link:'The system you choose here is also the rack priced in Economics. PUE and Other IT carry over too.',next:['cost','Price this rack']},
+  link:'The system you choose here is also the rack priced in Economics. PUE and Other IT carry over too.'},
  compare:{
   answers:'How do individual chips differ, and how solid is the evidence for each one?',
   steps:['Start with the side-by-side table. Four devices are already selected.','Use the filters to narrow the catalog, then press <b>+ Add</b> to compare up to four.','On the chart, further right means more memory and higher means faster memory. A number in a dot means several devices share that spot.','Select a device name to see its sources, its last check date and anything the sources did not confirm.','Press <b>Run in lab</b> to test a model on that chip.'],
   terms:[['Memory','Decides whether a model fits.'],['Bandwidth','How fast the chip reads its memory. It usually limits how quickly words are generated.'],['BF16 and FP8 peak','Theoretical math speed in two number formats. It limits how quickly a prompt is processed. Compare only the same format.'],['Status','Released, Preview, Announced or Target. A target is a vendor plan, not a product you can order.'],['A dash','The vendor has not published the figure, or the source does not say how it was measured. It does not mean zero.']],
-  link:'Specifications here feed the Inference lab. They do not change the site or cost results.',next:['inference','Test a model on a chip']},
+  link:'Specifications here feed the Inference lab. They do not change the site or cost results.'},
  inference:{
   answers:'Will this model fit on one chip, and could it answer fast enough?',
   steps:['Press <b>Workstation</b>, <b>Single server</b> or <b>Cloud scale</b> to load a complete example.','Check <b>Planning memory</b> against <b>Memory budget</b>. If it does not fit, stop there: the lab gives no speed for a model split across chips.','Check <b>Prefill</b>, the wait before the first word appears.','Check <b>Decode</b>, how fast words appear for each user after that.','Change one input at a time. Concurrent sequences and token lengths usually move the answer most.'],
   terms:[['Weight storage','Bits used for each model parameter. Fewer bits means a smaller, faster model. The effect on answer quality is not modeled.'],['Concurrent sequences','Conversations the chip serves at the same moment.'],['Resident tokens','Prompt plus answer text held in memory for each conversation. Maximum sets the memory needed. Expected sets the typical speed.'],['First token target','Longest acceptable wait before the answer starts.'],['Decode bandwidth and prefill compute %','Share of the theoretical peak you expect in practice. The defaults are assumptions.'],['Not ruled out','The chip passes this simple test. It is not proof that it will perform.'],['Ruled out','Even a perfect chip with these specifications would miss the target.']],
-  link:'The chip here is separate from the rack system on the 2030 outlook. Results do not flow into Economics, because a real rack loses speed to networking and software. Economics asks for a measured number instead.',next:['cost','Turn speed into cost']},
+  link:'The chip here is separate from the rack system on the 2030 outlook. Results do not flow into Economics, because a real rack loses speed to networking and software. Economics asks for a measured number instead.'},
  cost:{
   answers:'What would a million output tokens cost on this rack, owned or rented?',
   steps:['Choose the system. Annual energy and electricity cost appear straight away.','Fill in every cost line you know. Enter 0 only when a cost really is zero.','Enter the <b>Delivered output tok/s</b> measured for the whole rack while busy.','Compare the owned and cloud results, then read the utilization table. Idle hardware is often the largest hidden cost.'],
   terms:[['Serving utilization','Share of the year the rack is answering requests.'],['Active and idle draw','Power used while working and while waiting, as a share of the design maximum.'],['Useful life and residual','Years the hardware is used, and the share of its price you expect back at the end.'],['Delivered output tok/s','Output from a real test of the full rack. The site will not guess it.'],['Cloud $/rack-hour','All-in rent for an equivalent rack, reserved all year.']],
-  link:'The rack, PUE, Other IT and power limits come from the 2030 outlook. A blank result means a cost or the measured speed is still missing.',next:['signals','See who could lower the cost']},
+  link:'The rack, PUE, Other IT and power limits come from the 2030 outlook. A blank result means a cost or the measured speed is still missing.'},
  pipeline:{
   answers:'Which hardware exists now, what is only promised, and how much electricity could data centers use by 2030?',
   steps:['Read the timeline from left to right. Select a name for its sources.','Switch to <b>Released only</b> to remove vendor targets.','Change the annual growth rate to see low, central and high electricity demand in 2030.','Use <b>How targets change</b> to see how one vendor revised its own claim within a year.'],
   terms:[['Target','A date or performance goal set by the vendor.'],['TWh','Energy used over a year. One terawatt-hour is a billion kilowatt-hours.'],['GW','Power drawn at one moment. One gigawatt all year is 8.76 TWh.']],
-  link:'The electricity scenarios cover all data centers worldwide and give context only. They do not change your site. PUE is shared with the 2030 outlook.',next:['outlook','Test a site']},
+  link:'The electricity scenarios cover all data centers worldwide and give context only. They do not change your site. PUE is shared with the 2030 outlook.'},
  signals:{
   answers:'Which other suppliers could lower cost or raise speed, and what evidence is still missing?',
   steps:['Filter by region or by potential advantage.','Read the claim, then <b>What would confirm it?</b> for the proof to ask for.','Open the evidence link before relying on any claim.'],
   terms:[['Cost','The supplier claims cheaper output.'],['Speed','The supplier claims faster answers.'],['Signal','A claim or development worth following. Being listed is not an endorsement.']],
-  link:'These companies are not in the calculators, because their published evidence cannot be compared like for like.',next:['method','See how evidence is handled']},
+  link:'These companies are not in the calculators, because their published evidence cannot be compared like for like.'},
  method:{
   answers:'Where do the numbers come from, and how far can you trust them?',
   steps:['Start with the table. The last column lists what you still need to prove for yourself.','Read the two measurements to see why vendor benchmarks cannot be ranked against each other.','Check the model assumptions before relying on an Inference lab result.'],
   terms:[['Vendor specification','A number the manufacturer published. It may be a theoretical maximum.'],['Scenario','A what-if calculated from inputs you can change.'],['Dense and sparse','Sparse peaks assume much of the math can be skipped. This site uses dense figures.']],
-  link:'These rules apply on every page.',next:['guide','Back to How it works']}
+  link:'These rules apply on every page.'}
 };
 
 // Each id has a matching test in test.cjs.
@@ -87,11 +87,56 @@ const PATHS=[
  ['I am following the market','What is real, and what is still a promise?',[['pipeline','Separate released hardware from vendor targets.'],['signals','See which suppliers could change cost or speed.'],['compare','Open a device to see what its sources did not confirm.']]]
 ];
 
+// The route through the site, in reading order. Every page except How it works is one stop.
+const TOUR=[
+ {page:'outlook',title:'Start with the building',question:'Can a real site power and cool these machines?',
+  why:'A chip is useless until someone can plug it in and carry its heat away. The largest rack here needs 256 kW in a single position, so the building can decide the project before the chip does.',
+  see:'A pretend site with 100 MW of grid power and four AI rack systems. Change the power, cooling, rack limit or floor space and watch how many racks still fit.',
+  take:'The number of racks the site can run by 2030, and the one limit that stops it from running more.',
+  limit:'It is a capacity check. It does not prove that the utility, the equipment or the permits will arrive on time.'},
+ {page:'compare',title:'Look inside the rack',question:'What makes one AI chip different from another?',
+  why:'Vendors advertise many numbers, but three explain most of what follows. Memory decides whether a model fits. Memory speed limits how fast words come out. Math speed limits how fast a question is read.',
+  see:'A side-by-side table, a chart of memory against speed, and a catalog of 46 devices. Each one links to its sources and lists what they did not confirm.',
+  take:'A short list of chips you could actually get, and a sense of which figures are published and which are missing.',
+  limit:'These are mostly vendor maximums on paper. A bigger number does not always mean a faster answer.'},
+ {page:'inference',title:'Put a model on a chip',question:'Would people get answers quickly enough?',
+  why:'This is where hardware meets a real job. The same chip can feel instant for one person and crawl for sixty, because every conversation takes up memory and shares the same speed.',
+  see:'Choose a model, a chip and the number of people using it. The lab checks three things in order: does it fit, how long until the first word, and how fast do the words keep coming.',
+  take:'A yes, a no or a “not ruled out” for that combination, with the reason behind it.',
+  limit:'It tests one chip at a time using simple physics. It can rule a combination out, but only a real test can prove that it works.'},
+ {page:'cost',title:'Turn it into money',question:'What does useful output cost?',
+  why:'Owning fast hardware does not make it cheap. A rack that sits idle still has to be paid for, so how busy it stays can matter as much as what it cost.',
+  see:'One rack priced over a year. Electricity is worked out for you. You add equipment, building and staff costs, plus a speed measured on a real rack.',
+  take:'A cost per million tokens for owning and for renting, and how that changes when the rack is 30%, 60% or 90% busy.',
+  limit:'It leaves the answer blank until you supply your costs and a measured speed. Financing, taxes and special power charges are not included.'},
+ {page:'pipeline',title:'Look ahead',question:'What is coming, and is it real yet?',
+  why:'A site planned now may open years later, so buyers end up planning around chips that do not exist yet. Knowing which dates are promises keeps you from building around one.',
+  see:'A timeline from 2017 to 2029 that marks released products and vendor targets, plus low, middle and high paths for data center electricity use in 2030.',
+  take:'A picture of what you could order today, what is only planned, and how quickly vendor plans can change.',
+  limit:'Dates are the vendors’ own. The electricity paths are what-ifs, not forecasts.'},
+ {page:'signals',title:'Watch the challengers',question:'Who could change the picture?',
+  why:'The big names may not stay on top. Smaller suppliers claim cheaper or faster answers, and one proven claim could change the best choice.',
+  see:'31 companies and projects, sorted by region and by whether they promise lower cost, more speed or both.',
+  take:'For each one, the exact proof to ask for before you believe the claim.',
+  limit:'Being listed is not a recommendation. Treat each claim as unproven until you see an independent test.'},
+ {page:'method',title:'Check the work',question:'How far can you trust any of this?',
+  why:'A clean chart can make a guess look like a fact. This last stop shows where each kind of number comes from and what still needs proof.',
+  see:'The sources, the formulas in plain terms, conflicting reports, and an example of two vendor tests that look comparable but are not.',
+  take:'A list of what to verify yourself before making a real decision.',
+  limit:'Sources were checked on the date in the footer. Prices, products and plans move after that.'}
+];
+
+function tourNav(page){
+ const i=TOUR.findIndex(t=>t.page===page);if(i<0)return '';
+ const back=TOUR[i-1],next=TOUR[i+1];
+ return `<nav class="tour" aria-label="Tour">${go(back?back.page:'guide','← '+(back?pages[back.page]:pages.guide))}<span>Stop ${i+1} of ${TOUR.length}</span>${next?go(next.page,`Next: ${pages[next.page]} →`,'primary'):go('guide','Back to the start →','primary')}</nav>`;
+}
+
 function helpPanel(page){
  const h=HELP[page];if(!h)return '';
- return `<section class="help" aria-label="About this page"><p><b>This page answers:</b> ${h.answers}</p>
+ return `<section class="help" aria-label="About this page"><small>Stop ${TOUR.findIndex(t=>t.page===page)+1} of ${TOUR.length}</small><p><b>This page answers:</b> ${h.answers}</p>
  ${details('How to use this page',`<div class="helpgrid"><div><h3>Steps</h3><ol>${h.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div><div><h3>What the words mean</h3><dl>${h.terms.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></div>
- <p class="linkup"><b>How it connects:</b> ${h.link}</p><div class="actions">${go(h.next[0],h.next[1]+' →')}${page==='method'?'':go('guide','See the whole picture →')}</div>`)}</section>`;
+ <p class="linkup"><b>How it connects:</b> ${h.link}</p>`)}</section>`;
 }
 
 function flowStep(page,title,value,text,hit=false){
@@ -103,8 +148,15 @@ function guide(){
  const ok=!l.unsupported&&s.expected<=s.max&&s.prompt<=s.max, fit=ok&&l.devices===1;
  const limits=[['Grid power',v.gridRacks],['Cooling',v.coolingRacks],['Rack space',s.slots]], top=Math.max(...limits.map(x=>x[1]),1);
  const itMW=s.mw/s.pue;
- return head('Start here','How it works','AI answers come from a chain that starts at the power grid and ends at a cost per token. The weakest link sets the result. This page shows the links, using the numbers currently in your scenario.')
- +box(`<h2>The whole picture</h2><p>Two questions run side by side. They meet in Economics. Select any step to open its page.</p>
+ return `<section class="hero"><div><div class="eyebrow">Start here</div><h1>How it works</h1><p>Every AI answer begins at a power plant and ends as a cost. This site follows that path one step at a time and shows where it gets stuck.</p><div class="actions">${go('outlook','Start the tour →','primary')}<button class="line" data-scroll="route">See the route ↓</button></div></div></section>`
+ +box(`<div class="intro"><div><h2>Where we are going</h2>
+ <p>When you ask an AI a question, a chip in a data center does the work. That chip sits in a rack with dozens of others. The rack needs power from the grid, and the building has to carry away the heat. Someone pays for all of it, and spreads that cost over every answer the rack produces.</p>
+ <p>These pieces depend on each other. A faster chip does not help if the building cannot cool it. Plenty of power does not help if one rack position cannot deliver enough of it. A cheap rack is expensive if it sits idle. <b>The weakest link sets the result.</b></p>
+ <p>So the tour starts with the building, moves into the chip, tries out a model, and only then talks about money. After that it looks ahead to 2030, meets the challengers, and ends by checking how far the numbers can be trusted.</p></div>
+ <div class="outcomes"><h3>By the end you will be able to</h3><ul><li>Say what limits an AI site, and what fixing it would gain.</li><li>Tell whether a model fits a chip, and why it runs fast or slow.</li><li>Explain why a busy rack makes cheaper answers than an idle one.</li><li>Separate a shipping product from a promise.</li><li>Know which questions to ask before trusting a number.</li></ul><p class="small">No technical background needed. New words are explained on each page and in the glossary below.</p></div></div>`)
+ +`<div id="route">${box(`<h2>The route: seven stops</h2><p>Take them in order the first time. The first four build on each other. The last three help you judge what you found.</p>
+ <ol class="stops">${TOUR.map((t,i)=>`<li><div class="stop"><span class="count" aria-hidden="true">${i+1}</span><div><h3>${t.title}</h3><p class="ask">${t.question}</p>${go(t.page,pages[t.page]+' →')}</div></div><dl><div><dt>Why we go there</dt><dd>${t.why}</dd></div><div><dt>What you will see</dt><dd>${t.see}</dd></div><div><dt>What you take with you</dt><dd>${t.take}</dd></div><div><dt>What it cannot tell you</dt><dd>${t.limit}</dd></div></dl></li>`).join('')}</ol>`)}</div>`
+ +box(`<h2>The whole picture, with live numbers</h2><p>Here is the same route using the numbers in your scenario. Two questions run side by side and meet in Economics. Select any step to open its page.</p>
  <h3 class="lane">1 · What can the building support?</h3>
  <ol class="flow">${flowStep('outlook','Grid power',fmt(s.mw)+' MW',`${fmt(itMW)} MW left for computers after PUE`,v.binding==='Grid power')}
  ${flowStep('outlook','Cooling',fmt(s.cool)+' MW','Heat the site can remove',['Cooling','Air limit','No liquid cooling'].includes(v.binding))}
@@ -128,7 +180,7 @@ function guide(){
  <li>Do the same for cooling, then compare both with the floor space. The smallest number wins.</li></ol>
  <div class="limits">${limits.map(([n,x])=>`<div class="barrow"><b>${n}</b><div class="track"><div class="fill" style="width:${100*x/top}%;background:${n===v.binding?'#b64b14':'#7f9dae'}"></div></div><div class="num"><b>${fmt(x,0)}</b><small>racks</small></div></div>`).join('')}</div>
  <div class="${v.count?'call':'warnbox'}">${v.count?`<b>${v.binding} is the smallest, so ${fmt(v.count,0)} racks fit.</b> Raising the other two would add nothing.`:`<b>Result: no racks. The reason is “${v.binding.toLowerCase()}”.</b> ${v.start>2030?'The estimated online date falls after 2030.':blockedText(s,r,v)} A rack has to pass this check before the three limits above matter.`}</div>`)
- +box(`<h2>Pick a path</h2><div class="cards">${PATHS.map(([t,q,steps])=>`<div class="path"><h3>${t}</h3><p>${q}</p><ol>${steps.map(([p,x])=>`<li>${go(p,pages[p],'')} ${x}</li>`).join('')}</ol></div>`).join('')}</div>`)
+ +box(`<h2>Short on time? Pick a path</h2><div class="cards">${PATHS.map(([t,q,steps])=>`<div class="path"><h3>${t}</h3><p>${q}</p><ol>${steps.map(([p,x])=>`<li>${go(p,pages[p],'')} ${x}</li>`).join('')}</ol></div>`).join('')}</div>`)
  +box(`<h2>If this changes, what moves?</h2><p>Use this to predict a result before you test it.</p>${table(['Change','What happens','Try it on'],EFFECTS.map(e=>tr([`<b>${e.change}</b>`,e.effect,go(e.page,pages[e.page]+' →','')])))}`)
  +box(`<h2>How to read a result</h2><div class="cards">
  <div><h3>Published</h3><p>Comes from a vendor or agency source you can open. Vendor figures are often best-case maximums.</p></div>
