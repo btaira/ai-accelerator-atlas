@@ -24,7 +24,8 @@ const chips = [
     "fp8": 1979,
     "fp8_basis": "Published 3,958 TFLOPS is footnoted as sparse; halved.",
     "checked": "2026-12-24",
-    "unconfirmed": []
+    "unconfirmed": [],
+    "scale": "8 per HGX server"
   },
   {
     "id": "b200",
@@ -51,7 +52,8 @@ const chips = [
     "fp8": 4500,
     "fp8_basis": "Eight-GPU 72 PFLOPS is footnoted as sparse, dense is half; divided by 16.",
     "checked": "2026-12-24",
-    "unconfirmed": []
+    "unconfirmed": [],
+    "scale": "8 per HGX server"
   },
   {
     "id": "rubin",
@@ -66,20 +68,25 @@ const chips = [
     "gb": 288,
     "basis": "Unknown",
     "bw": 19.2,
-    "w": null,
+    "w": 2300,
     "mem": "HBM4",
     "bf16": 4000,
     "note": "One GPU in Vera Rubin NVL72. Sixth-generation NVLink delivers 3 TB/s per GPU. AWS offers this platform on EC2.",
     "sources": [
       "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/",
-      "https://blogs.nvidia.com/blog/aws-vera-rubin-general-availability-amazon-ec2-agentic-physical-ai/"
+      "https://blogs.nvidia.com/blog/aws-vera-rubin-general-availability-amazon-ec2-agentic-physical-ai/",
+      "https://lenovopress.lenovo.com/lp2527-lenovo-nvidia-vera-rubin-nvl72"
     ],
     "fp8": 17500,
     "fp8_basis": "FP8/FP6 training 17.5 PFLOPS per GPU, footnoted as a dense specification.",
     "checked": "2026-12-24",
     "unconfirmed": [
-      "power rating"
-    ]
+      "vendor power rating"
+    ],
+    "w_kind": "Partner spec",
+    "w_conf": 85,
+    "w_basis": "Lenovo's product guide lists four 2,300 W Rubin GPUs per compute tray. NVIDIA rates the rack and not the GPU. Press reports give 1,800 W in the MaxQ efficiency mode.",
+    "scale": "72 per NVL72 rack"
   },
   {
     "id": "mi350x",
@@ -128,14 +135,23 @@ const chips = [
     "sources": [
       "https://www.amd.com/en/products/accelerators/instinct/mi400/mi455x.html",
       "https://newsroom.amd.com/news/amd-advances-instinct-mi400-series-ai-scientific-computing/",
-      "https://www.amd.com/content/dam/amd/en/documents/products/technologies/cdna/amd-cdna5-whitepaper.pdf"
+      "https://www.amd.com/content/dam/amd/en/documents/products/technologies/cdna/amd-cdna5-whitepaper.pdf",
+      "https://www.servethehome.com/amd-instinct-mi455x-deep-dive-cdna-5-marks-the-next-era-of-instinct/"
     ],
     "fp8": null,
     "checked": "2026-12-24",
     "unconfirmed": [
-      "power rating",
-      "whether the published FP8 figure is dense or sparse"
-    ]
+      "whether the published FP8 figure is dense or sparse",
+      "vendor power rating"
+    ],
+    "w_range": [
+      2000,
+      null
+    ],
+    "w_kind": "Reported",
+    "w_conf": 80,
+    "w_basis": "ServeTheHome puts it above 2 kW, judging by the 245 kW Helios rack. AMD publishes no figure. The rack total sets a ceiling near 3.4 kW per GPU with everything else included.",
+    "scale": "72 per Helios rack"
   },
   {
     "id": "d270",
@@ -189,11 +205,15 @@ const chips = [
     "note": "Google lists this inference and post-training design as coming soon. Boardfly links chips, with a dedicated engine for collective operations.",
     "sources": [
       "https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive",
-      "https://cloud.google.com/tpu"
+      "https://cloud.google.com/tpu",
+      "https://www.hc2026.hotchips.org/assets/program/conference/day2/HotChips2026GoogleTPU8FinalFix.pdf"
     ],
     "fp8": null,
     "checked": "2026-12-24",
-    "unconfirmed": []
+    "unconfirmed": [
+      "vendor power rating"
+    ],
+    "scale": "32 per group, 1,152 per pod"
   },
   {
     "id": "8060s",
@@ -208,7 +228,7 @@ const chips = [
     "gb": 96,
     "basis": "Unknown",
     "bw": 0.256,
-    "w": null,
+    "w": 120,
     "mem": "Shared LPDDR5X",
     "bf16": null,
     "note": "Ryzen AI Max+ 395. Up to 96 GB allocated from 128 GB leaves 32 GB for the host. CPU and graphics share bandwidth.",
@@ -220,7 +240,10 @@ const chips = [
     "checked": "2026-12-24",
     "unconfirmed": [
       "exact launch date"
-    ]
+    ],
+    "w_kind": "Whole processor",
+    "w_conf": 95,
+    "w_basis": "AMD rates the processor at 55 W by default and 45 to 120 W configurable. CPU and graphics share that limit, and AMD gives no separate graphics figure."
   },
   {
     "id": "d480",
@@ -245,7 +268,9 @@ const chips = [
     ],
     "fp8": null,
     "checked": "2026-12-24",
-    "unconfirmed": [],
+    "unconfirmed": [
+      "vendor power rating"
+    ],
     "timing": "2026 announced · no ship date"
   },
   {
@@ -268,12 +293,24 @@ const chips = [
     "sources": [
       "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trainium3.html",
       "https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/",
-      "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip"
+      "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip",
+      "https://www.naddod.com/ai-insights/amazon-3nm-ai-chip-trainium3-deep-dive",
+      "https://www.uncoveralpha.com/p/amazon-trainium-scaling-ai-without"
     ],
     "fp8": 2517,
     "fp8_basis": "Neuron lists MXFP8 without a sparse label, while labelling the BF16 2,517 figure sparse; dense by contrast, not stated outright.",
     "checked": "2026-12-24",
-    "unconfirmed": []
+    "unconfirmed": [
+      "vendor power rating"
+    ],
+    "w_range": [
+      500,
+      1000
+    ],
+    "w_kind": "Reports disagree",
+    "w_conf": 50,
+    "w_basis": "AWS has not published it. Third-party estimates run from about 500 W to 1,000 W.",
+    "scale": "32 or 72 per rack, 64 or 144 per UltraServer"
   },
   {
     "id": "ironwood",
@@ -296,14 +333,25 @@ const chips = [
       "https://docs.cloud.google.com/tpu/docs/tpu7x",
       "https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads",
       "https://docs.cloud.google.com/tpu/docs/release-notes",
-      "https://cloud.google.com/tpu"
+      "https://cloud.google.com/tpu",
+      "https://iamfabian.substack.com/p/inside-googles-ironwood-tpu-v7-supply-376",
+      "https://aiwiki.ai/wiki/tpu_ironwood"
     ],
     "fp8": null,
     "checked": "2026-12-24",
     "unconfirmed": [
-      "whether the published BF16 and FP8 figures are dense or sparse"
+      "whether the published BF16 and FP8 figures are dense or sparse",
+      "vendor power rating"
     ],
-    "timing": "2025 preview · 2026 general availability"
+    "timing": "2025 preview · 2026 general availability",
+    "w_range": [
+      600,
+      1000
+    ],
+    "w_kind": "Reports disagree",
+    "w_conf": 50,
+    "w_basis": "Google has not published it. Third-party estimates run from 600 W to 1,000 W. A 64-chip rack above 100 kW works out to about 1.6 kW per chip once hosts, switches and power conversion are included.",
+    "scale": "64 per rack, 9,216 per superpod"
   },
   {
     "id": "maia200",
@@ -331,7 +379,8 @@ const chips = [
     "unconfirmed": [
       "whether the published FP8 figure is dense or sparse",
       "direct customer rental"
-    ]
+    ],
+    "scale": "4 per tray, up to 6,144 per cluster"
   },
   {
     "id": "maia300",
@@ -358,7 +407,8 @@ const chips = [
     "checked": "2026-12-24",
     "unconfirmed": [
       "FP8 peak"
-    ]
+    ],
+    "scale": "96 per rack"
   },
   {
     "id": "v100",
@@ -439,7 +489,8 @@ const chips = [
     "fp8_basis": "Published 3,958 TFLOPS is footnoted as sparse; halved.",
     "checked": "2026-12-24",
     "unconfirmed": [],
-    "label": "GB"
+    "label": "GB",
+    "scale": "8 per HGX server"
   },
   {
     "id": "b300",
@@ -454,21 +505,27 @@ const chips = [
     "gb": 288,
     "basis": "Unknown",
     "bw": 8,
-    "w": null,
+    "w": 1100,
     "mem": "HBM3e",
     "bf16": 2250,
     "note": "Blackwell Ultra. HGX reference capacity per GPU. Confirm usable memory on a specific system. Dense BF16 uses the eight-GPU sparse peak divided by 16.",
     "sources": [
       "https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components",
       "https://www.nvidia.com/en-us/data-center/hgx/",
-      "https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning"
+      "https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning",
+      "https://www.supermicro.com/datasheet/Datasheet_Supermicro_NVIDIA_AI_Factories_HGX_B300.pdf",
+      "https://www.tomshardware.com/tech-industry/semiconductors/nvidia-enterprise-roadmap-rubin-rubin-ultra-feynman-and-silicon-photonics"
     ],
     "fp8": 4500,
     "fp8_basis": "Eight-GPU 72 PFLOPS is footnoted as sparse, dense is half; divided by 16.",
     "checked": "2026-12-24",
     "unconfirmed": [
-      "power rating"
-    ]
+      "vendor power rating"
+    ],
+    "w_kind": "Partner spec",
+    "w_conf": 85,
+    "w_basis": "Supermicro rates the GPUs in its air-cooled HGX B300 server at 1,100 W. The GB300 rack version is reported at 1,400 W.",
+    "scale": "8 per HGX server"
   },
   {
     "id": "rtx6000",
@@ -536,14 +593,15 @@ const chips = [
     "gb": null,
     "basis": "Unknown",
     "bw": null,
-    "w": null,
+    "w": 3600,
     "mem": "HBM4e",
     "bf16": null,
     "note": "NVIDIA said in 2025 that systems were due in the second half of 2027. Its 2026 pages reviewed give no date or memory. Press reports differ on capacity (768 GB or 1 TB) and timing.",
     "sources": [
       "https://images.nvidia.com/nvimages/gtc/pdf/GTC2025_Highlights_v2.pdf#page=26",
       "https://blogs.nvidia.com/blog/nvidia-keynote-at-gtc-2025-ai-news-live-updates/",
-      "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer"
+      "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer",
+      "https://www.tomshardware.com/tech-industry/semiconductors/nvidia-enterprise-roadmap-rubin-rubin-ultra-feynman-and-silicon-photonics"
     ],
     "fp8": null,
     "checked": "2026-12-24",
@@ -551,9 +609,14 @@ const chips = [
       "launch timing in NVIDIA’s 2026 material",
       "memory type",
       "capacity",
-      "purchase access"
+      "purchase access",
+      "vendor power rating"
     ],
-    "timing": "2027 target"
+    "timing": "2027 target",
+    "w_kind": "Reported",
+    "w_conf": 40,
+    "w_basis": "Tom's Hardware listed 3,600 W for the four-die design shown in 2025. NVIDIA's 2026 material describes new rack layouts and gives no wattage, so the figure may be out of date.",
+    "scale": "72 or 144 per rack, by rack design"
   },
   {
     "id": "feynman",
@@ -581,8 +644,10 @@ const chips = [
     "checked": "2026-12-24",
     "unconfirmed": [
       "launch year",
-      "memory type"
-    ]
+      "memory type",
+      "vendor power rating"
+    ],
+    "scale": "144 per Kyber rack planned"
   },
   {
     "id": "mi100",
@@ -764,14 +829,16 @@ const chips = [
     "sources": [
       "https://www.amd.com/en/products/accelerators/instinct/mi400/mi450x.html",
       "https://newsroom.amd.com/news/amd-advances-instinct-mi400-series-ai-scientific-computing/",
-      "https://www.amd.com/content/dam/amd/en/documents/products/accelerators/instinct/amd-instinct-mi450x-brochure.pdf"
+      "https://www.amd.com/content/dam/amd/en/documents/products/accelerators/instinct/amd-instinct-mi450x-brochure.pdf",
+      "https://www.datastudios.org/post/amd-instinct-mi450x-288-gb-hbm4-40-pflops-fp4-helios"
     ],
     "fp8": null,
     "checked": "2026-12-24",
     "unconfirmed": [
-      "power rating",
-      "whether the published FP8 figure is dense or sparse"
-    ]
+      "whether the published FP8 figure is dense or sparse",
+      "vendor power rating"
+    ],
+    "scale": "72 per Helios rack"
   },
   {
     "id": "mi430x",
@@ -796,9 +863,9 @@ const chips = [
     "fp8": null,
     "checked": "2026-12-24",
     "unconfirmed": [
-      "power rating",
       "BF16 peak",
-      "FP8 peak"
+      "FP8 peak",
+      "vendor power rating"
     ]
   },
   {
@@ -826,7 +893,8 @@ const chips = [
     "fp8": null,
     "checked": "2026-12-24",
     "unconfirmed": [
-      "copper and optical links tied to MI500 (slide layout ambiguous in text)"
+      "copper and optical links tied to MI500 (slide layout ambiguous in text)",
+      "vendor power rating"
     ]
   },
   {
@@ -852,7 +920,9 @@ const chips = [
     ],
     "fp8": null,
     "checked": "2026-12-24",
-    "unconfirmed": []
+    "unconfirmed": [
+      "vendor power rating"
+    ]
   },
   {
     "id": "gaudi2",
@@ -894,7 +964,7 @@ const chips = [
     "gb": 128,
     "basis": "Unknown",
     "bw": 3.7,
-    "w": null,
+    "w": 900,
     "mem": "HBM2e",
     "bf16": 1678,
     "note": "Two compute dies share HBM. The design integrates 24 network ports rated at 200 Gb/s each. Rated up to 900 W as OAM or 600 W as PCIe.",
@@ -906,9 +976,9 @@ const chips = [
     "fp8": 1678,
     "fp8_basis": "Matrix-engine (MME) peak. Matches 8 engines x 65,536 MACs x 2 at an implied 1.6 GHz, with no sparse multiplier.",
     "checked": "2026-12-24",
-    "unconfirmed": [
-      "power rating"
-    ]
+    "unconfirmed": [],
+    "w_basis": "Intel rating for the OAM module, air or liquid cooled. The PCIe card is rated at 600 W.",
+    "scale": "8 per baseboard"
   },
   {
     "id": "tpu4",
@@ -923,19 +993,25 @@ const chips = [
     "gb": 32,
     "basis": "GiB",
     "bw": 1.2,
-    "w": null,
+    "w": 164,
     "mem": "HBM2",
     "bf16": null,
     "note": "Two TensorCores share a single memory space. Six links connect each chip to its neighbors.",
     "sources": [
       "https://docs.cloud.google.com/tpu/docs/v4",
-      "https://cloud.google.com/blog/topics/tpus/google-showcases-cloud-tpu-v4-pods-for-large-model-training"
+      "https://cloud.google.com/blog/topics/tpus/google-showcases-cloud-tpu-v4-pods-for-large-model-training",
+      "https://arxiv.org/pdf/2502.01671",
+      "https://arxiv.org/pdf/2304.01433"
     ],
     "fp8": null,
     "checked": "2026-12-24",
     "unconfirmed": [
       "dense basis of the 275 TFLOPS BF16 figure"
-    ]
+    ],
+    "w_kind": "Measured average",
+    "w_conf": 95,
+    "w_basis": "Google's fleet average per TPU, excluding the host. The whole 4-TPU machine averaged 1,167 W. A design limit is higher than an average. A separate Google paper measured 121 to 192 W on production workloads.",
+    "scale": "64 per rack, 4,096 per superpod"
   },
   {
     "id": "tpu5e",
@@ -950,20 +1026,25 @@ const chips = [
     "gb": 16,
     "basis": "GiB",
     "bw": 0.819,
-    "w": null,
+    "w": 66,
     "mem": "HBM",
     "bf16": null,
     "note": "Google’s lower-capacity training and inference chip has 400 GB/s of bidirectional inter-chip bandwidth.",
     "sources": [
       "https://docs.cloud.google.com/tpu/docs/v5e",
-      "https://cloud.google.com/blog/products/compute/how-cloud-tpu-v5e-accelerates-large-scale-ai-inference"
+      "https://cloud.google.com/blog/products/compute/how-cloud-tpu-v5e-accelerates-large-scale-ai-inference",
+      "https://arxiv.org/pdf/2502.01671"
     ],
     "fp8": null,
     "checked": "2026-12-24",
     "unconfirmed": [
       "2023 GA date",
       "dense basis of the 197 TFLOPS BF16 figure"
-    ]
+    ],
+    "w_kind": "Measured average",
+    "w_conf": 95,
+    "w_basis": "Google's fleet average per TPU, excluding the host. The whole 8-TPU machine averaged 1,171 W. A design limit is higher than an average.",
+    "scale": "256 per pod"
   },
   {
     "id": "tpu5p",
@@ -978,20 +1059,25 @@ const chips = [
     "gb": 96,
     "basis": "GiB",
     "bw": 2.765,
-    "w": null,
+    "w": 331,
     "mem": "HBM",
     "bf16": null,
     "note": "Google specifies 96 GiB physical and lists 95 GiB after reliability and runtime reserves. Up to 1.2 TB/s between chips.",
     "sources": [
       "https://docs.cloud.google.com/tpu/docs/v5p",
-      "https://cloud.google.com/blog/products/ai-machine-learning/introducing-cloud-tpu-v5p-and-ai-hypercomputer"
+      "https://cloud.google.com/blog/products/ai-machine-learning/introducing-cloud-tpu-v5p-and-ai-hypercomputer",
+      "https://arxiv.org/pdf/2502.01671"
     ],
     "fp8": null,
     "checked": "2026-12-24",
     "unconfirmed": [
       "2023 general availability date",
       "whether the published BF16 and FP8 figures are dense or sparse"
-    ]
+    ],
+    "w_kind": "Measured average",
+    "w_conf": 95,
+    "w_basis": "Google's fleet average per TPU, excluding the host. The whole 4-TPU machine averaged 2,176 W. A design limit is higher than an average.",
+    "scale": "8,960 per pod"
   },
   {
     "id": "trillium",
@@ -1006,20 +1092,25 @@ const chips = [
     "gb": 32,
     "basis": "GiB",
     "bw": 1.638,
-    "w": null,
+    "w": 153,
     "mem": "HBM",
     "bf16": null,
     "note": "Google’s later comparison identifies 32 GiB of physical HBM per chip. Four links provide 800 GB/s between chips.",
     "sources": [
       "https://docs.cloud.google.com/tpu/docs/tpu7x",
       "https://docs.cloud.google.com/tpu/docs/v6e",
-      "https://docs.cloud.google.com/tpu/docs/release-notes"
+      "https://docs.cloud.google.com/tpu/docs/release-notes",
+      "https://arxiv.org/pdf/2502.01671"
     ],
     "fp8": null,
     "checked": "2026-12-24",
     "unconfirmed": [
       "whether the published BF16 and FP8 figures are dense or sparse"
-    ]
+    ],
+    "w_kind": "Measured average",
+    "w_conf": 95,
+    "w_basis": "Google's fleet average per TPU, excluding the host. The whole 8-TPU machine averaged 2,173 W. A design limit is higher than an average.",
+    "scale": "256 per pod"
   },
   {
     "id": "tpu8t",
@@ -1037,14 +1128,18 @@ const chips = [
     "w": null,
     "mem": "HBM",
     "bf16": null,
-    "note": "Google targets large-scale training, with a dedicated decoder engine and a 3D torus network. Listed as coming soon.",
+    "note": "Google targets large-scale training, with a dedicated decoder engine and a 3D torus network. Listed as coming soon. Google shows 9,600 chips across 300 racks, which works out to 32 per rack.",
     "sources": [
       "https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive",
-      "https://cloud.google.com/tpu"
+      "https://cloud.google.com/tpu",
+      "https://www.hc2026.hotchips.org/assets/program/conference/day2/HotChips2026GoogleTPU8FinalFix.pdf"
     ],
     "fp8": null,
     "checked": "2026-12-24",
-    "unconfirmed": []
+    "unconfirmed": [
+      "vendor power rating"
+    ],
+    "scale": "32 per rack, 9,600 per superpod"
   },
   {
     "id": "inf2",
@@ -1071,8 +1166,10 @@ const chips = [
     "fp8_basis": "AWS cFP8 (configurable FP8), sharing one row with BF16; no sparsity label.",
     "checked": "2026-12-24",
     "unconfirmed": [
-      "bandwidth: AWS sources imply 0.88 or 0.82 TB/s"
-    ]
+      "bandwidth: AWS sources imply 0.88 or 0.82 TB/s",
+      "vendor power rating"
+    ],
+    "scale": "Up to 12 per instance"
   },
   {
     "id": "trn2",
@@ -1087,18 +1184,25 @@ const chips = [
     "gb": 96,
     "basis": "GiB",
     "bw": 2.9,
-    "w": null,
+    "w": 500,
     "mem": "HBM",
     "bf16": 667,
     "note": "A Trn2 instance uses 16 chips. The 1.28 TB/s NeuronLink connection per chip is distinct from HBM bandwidth.",
     "sources": [
       "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trainium2.html",
-      "https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-ec2-trn2-instances-available/"
+      "https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-ec2-trn2-instances-available/",
+      "https://newsletter.semianalysis.com/p/amazons-ai-self-sufficiency-trainium2-architecture-networking"
     ],
     "fp8": 1299,
     "fp8_basis": "Listed apart from the 2,563 sparse figure; dense by contrast, not stated outright.",
     "checked": "2026-12-24",
-    "unconfirmed": []
+    "unconfirmed": [
+      "vendor power rating"
+    ],
+    "w_kind": "Reported",
+    "w_conf": 75,
+    "w_basis": "SemiAnalysis describes a chip of about 500 W. AWS has not published a rating.",
+    "scale": "32 per rack, 64 per UltraServer"
   },
   {
     "id": "trn3sr",
@@ -1118,11 +1222,15 @@ const chips = [
     "bf16": null,
     "note": "Limited preview. Trainium3 processes prompts and the SRAM accelerator generates tokens. Size both pools and the link together.",
     "sources": [
-      "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip"
+      "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip",
+      "https://newsletter.semianalysis.com/p/the-everything-store-now-sells-annapurna"
     ],
     "fp8": null,
     "checked": "2026-12-24",
-    "unconfirmed": []
+    "unconfirmed": [
+      "vendor power rating"
+    ],
+    "scale": "128 SRAM chips per rack (SemiAnalysis)"
   },
   {
     "id": "trn4",
@@ -1142,11 +1250,15 @@ const chips = [
     "bf16": null,
     "note": "AWS targets the second half of 2027. Its bandwidth goal rose from 4× to 5× Trainium3. Absolute figures await confirmation.",
     "sources": [
-      "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip"
+      "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip",
+      "https://newsletter.semianalysis.com/p/the-everything-store-now-sells-annapurna"
     ],
     "fp8": null,
     "checked": "2026-12-24",
-    "unconfirmed": []
+    "unconfirmed": [
+      "vendor power rating"
+    ],
+    "scale": "72 per rack (SemiAnalysis)"
   },
   {
     "id": "ascend960dt",
@@ -1164,7 +1276,7 @@ const chips = [
     "w": null,
     "mem": null,
     "bf16": null,
-    "note": "Huawei brought its availability target forward three quarters to Q1 2027. Regional access remains unverified.",
+    "note": "Huawei brought its availability target forward three quarters to Q1 2027. Regional access remains unverified. Huawei’s larger 2025 design put 15,488 chips in 176 compute cabinets, or 88 each.",
     "sources": [
       "https://www.huawei.com/en/news/2026/9/hc-wang-keynote",
       "https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech"
@@ -1174,8 +1286,10 @@ const chips = [
     "unconfirmed": [
       "regional access",
       "whether the published FP8 figure is dense or sparse",
-      "fp8 for this variant"
-    ]
+      "fp8 for this variant",
+      "vendor power rating"
+    ],
+    "scale": "Up to 4,096 per Atlas 960E SuperPoD"
   },
   {
     "id": "ascend960pr",
@@ -1193,7 +1307,7 @@ const chips = [
     "w": null,
     "mem": null,
     "bf16": null,
-    "note": "Huawei moved its availability target forward one quarter to Q3 2027. Regional access remains unverified.",
+    "note": "Huawei moved its availability target forward one quarter to Q3 2027. Regional access remains unverified. Huawei’s larger 2025 design put 15,488 chips in 176 compute cabinets, or 88 each.",
     "sources": [
       "https://www.huawei.com/en/news/2026/9/hc-wang-keynote",
       "https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech"
@@ -1203,8 +1317,10 @@ const chips = [
     "unconfirmed": [
       "regional access",
       "whether the published FP8 figure is dense or sparse",
-      "fp8 for this variant"
-    ]
+      "fp8 for this variant",
+      "vendor power rating"
+    ],
+    "scale": "Up to 4,096 per Atlas 960E SuperPoD"
   },
   {
     "id": "ascend970",
@@ -1231,7 +1347,8 @@ const chips = [
     "checked": "2026-12-24",
     "unconfirmed": [
       "whether the published FP8 figure is dense or sparse",
-      "whether the 2025 figure still holds"
+      "whether the 2025 figure still holds",
+      "vendor power rating"
     ]
   },
   {
@@ -1257,7 +1374,8 @@ const chips = [
     "fp8": null,
     "checked": "2026-12-24",
     "unconfirmed": [
-      "per-chip specs"
+      "per-chip specs",
+      "vendor power rating"
     ]
   }
 ];

@@ -16,7 +16,7 @@ Open `index.html` in a browser, or run `python -m http.server 8000` from the rep
 
 ## Evidence and maintenance
 
-Version 1.5 · 2026-12-26. New system and model evidence reviewed 2026-12-26. Device and watchlist check dates remain per record. The catalog contains 46 configurations and the watchlist contains 31 entries. Coverage is selective. Use Git history for source changes. Before refreshing, check the primary sources, then set `checked` and `unconfirmed` on each affected record and update any changed assumptions or conflicting claims. Recheck at least every 120 days. JSON exports contain the evidence snapshot. A source check date is distinct from a product date.
+Version 1.6 · 2026-12-26. New system and model evidence reviewed 2026-12-26. Power and chip counts reviewed 2026-12-26. Device and watchlist check dates remain per record. The catalog contains 46 configurations and the watchlist contains 31 entries. Coverage is selective. Use Git history for source changes. Before refreshing, check the primary sources, then set `checked` and `unconfirmed` on each affected record and update any changed assumptions or conflicting claims. Recheck at least every 120 days. JSON exports contain the evidence snapshot. A source check date is distinct from a product date.
 
 The browser loads structured records from `chips.js` and `watch.js`, calculations from `engine.js`, explanations from `guide.js` and interactive views from `app.js`. No model-price feed, analytics or credential storage. Verify the served edition on GitHub Pages after a release.
 
@@ -25,7 +25,9 @@ The opening illustration lives in `grid.webp`. Two images under `art/` supply th
 ## Decision record
 
 - The speed column uses a [bandwidth model](https://jax-ml.github.io/scaling-book/inference/) for Qwen3 8B, 8-bit weights, one user, 4,096 resident tokens, two-byte cache, one token per step and 75% of peak bandwidth. The estimate only appears for a single-device fit. Hardware support, delivered throughput and quality require measurement. Never transfer the estimate into rack economics.
-- Google and AWS sources establish system layouts. Unknown power, chips per rack and cooling type remain explicit scenario inputs. A pod is larger than a rack. Count AWS UltraServers in pairs of racks and enter cost and throughput per rack. Check availability and site-specific AC power with the provider.
+- Power is the chip vendor's design rating unless `w_kind` says otherwise. `w_range` holds a floor or a conflicting range. `w_conf` is an editorial judgment, not a statistic. Google's measured averages are not design limits and must not be compared with them.
+- Rack estimates live in `est` and prefill a gap only at 60% confidence or higher. `kw` stays reserved for published figures. TPU 8t rack power (about 70 kW implied, 40% confidence) is described and not prefilled. Trn3 rack power is left open because chip estimates range from 500 to 1,000 W.
+- Google and AWS sources establish system layouts. Remaining unknowns are explicit scenario inputs. A pod is larger than a rack. Count AWS UltraServers in pairs of racks and enter cost and throughput per rack. Check availability and site-specific AC power with the provider.
 - Hosted models use provider specifications and requested traffic only. Keep hardware estimates off until the serving architecture and a compatible runtime are documented. No API calls or keys are needed.
 
 - Accepted the bandwidth, prefill, attention type, memory-unit, precision and quality checks. Unmatched formats and multi-device speed remain unverified. Unsupported hybrid state and paired hardware have no generic sizing.
@@ -39,6 +41,7 @@ The opening illustration lives in `grid.webp`. Two images under `art/` supply th
 
 ## Release history
 
+- **1.6 · 2026-12-26** — Filled 13 of 28 missing chip power figures (10 single values, 3 floors or ranges), three of seven missing rack loads, the TPU 8t rack count and three AWS cooling types. Added evidence labels, confidence and chips per system. Fifteen chips and four racks still lack a usable power figure.
 - **1.5 · 2026-12-26** — Illustrated the path from grid power to AI output, added seven interactive chapter cards and updated page headers, mobile navigation and the sharing preview.
 - **1.4 · 2026-12-26** — Added Google, AWS and DGX GB200 rack scenarios, grouped inference choices, hosted API demand planning and per-device reference speed estimates.
 - **1.3 · 2026-12-25** — How it works is now the opening page, with an in-depth route through the site and next and previous links on every stop. Older shared links still open the page they were saved on.
