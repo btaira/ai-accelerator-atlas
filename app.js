@@ -4,12 +4,12 @@ const $=q=>document.querySelector(q), by=id=>chips.find(c=>c.id===id);
 const pages={guide:'How it works',outlook:'2030 outlook',compare:'Accelerators',inference:'Inference lab',cost:'Economics',pipeline:'Roadmap',signals:'Watchlist',method:'Methods'};
 const deviceGroups=['Frontier','Cloud deployed','Business AI','Local AI'];
 const modelGroups=['Frontier','Everyday use','Budget & fast'];
-// Each scenario belongs to one system. No unverified rack value is prefilled.
+// Each scenario belongs to one system. Sourced estimates prefill gaps and stay editable.
 const rackFields={};
 for(const r of racks){
- if(r.kw==null)rackFields[r.id+'Kw']=null;
+ if(r.kw==null)rackFields[r.id+'Kw']=r.est?.Kw??null;
  if(r.n==null)rackFields[r.id+'Chips']=null;
- if(r.cooling==='Unknown')rackFields[r.id+'Cooling']='Unknown';
+ if(r.cooling==='Unknown')rackFields[r.id+'Cooling']=r.est?.Cooling??'Unknown';
 }
 const defaults={...rackFields,category:'All',page:'guide',rack:'rubin',mw:100,cool:90,slots:600,online:2028,density:275,air:40,liquid:'Yes',pue:1.3,other:8,busy:85,idle:30,util:60,rate:9.14,system:null,fabric:null,build:null,ops:null,spares:null,life:5,residual:0,measured:null,rent:null,model:'llama',chip:'b200',bits:4,cache:2,users:8,shared:0,allow:15,expected:32768,max:32768,prompt:2000,out:500,ttft:2,speed:20,accept:1,eff:75,mfu:50,compute:'bf16',override:null,budget:90,daily:1000000,share:15,burst:1,unit:'GB',access:'All',vendor:'All',stage:'All',sort:'Featured',region:'All',lever:'All',show:'Include targets',growth:14.4,asof:'2026-12',metric:'kW per rack',pick:'d270,b200,mi455x,tpu8i'};
 // Version 1.0 links omitted values equal to the defaults of that release. Restore those first.
@@ -31,7 +31,7 @@ function head(k,t,p){
 const stats=arr=>`<div class="stats">${arr.map(([a,b,c])=>`<div class="stat"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</div>`;
 const table=(headers,rows)=>`<div class="scroll"><table><thead><tr>${headers.map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 const tr=(arr,pick=false,extra=false)=>`<tr class="${pick?'pick':''}${extra?' extra':''}">${arr.map(x=>`<td>${x}</td>`).join('')}</tr>`;
-const num=(k,label,min=0,max=1e12,step='any')=>`<label>${label}<input type="number" ${defaults[k]===null?'placeholder="Unknown"':'required'} data-key="${k}" value="${s[k]??''}" min="${min}" max="${max}" step="${step}"></label>`;
+const num=(k,label,min=0,max=1e12,step='any')=>`<label>${label}<input type="number" ${defaults[k]===null||Object.hasOwn(rackFields,k)?'placeholder="Unknown"':'required'} data-key="${k}" value="${s[k]??''}" min="${min}" max="${max}" step="${step}"></label>`;
 function select(k,label,choices){
  function option(x){
   if(x.rows)return `<optgroup label="${esc(x.title)}">${x.rows.map(option).join('')}</optgroup>`;
@@ -55,13 +55,14 @@ const rackGroups=[
 const rackSource=r=>source(r.url,r.vendor+' '+r.name)+(r.url2?' · '+source(r.url2,'Details'):'');
 function rackInputs(r){
  if(r.kw!=null)return '';
- const fields=[num(r.id+'Kw','Assumed kW / rack',1,10000)];
- if(!r.n)fields.push(num(r.id+'Chips','Assumed chips / rack',1,10000,1));
- if(r.cooling==='Unknown')fields.push(select(r.id+'Cooling','Assumed cooling',['Unknown','Air','Liquid']));
- return `<div class="rackinputs"><b>${r.vendor} ${r.name} · your assumptions</b>
- <p class="small">${r.basis} ${rackSource(r)}</p>${group(fields)}
- <p class="small">Use the load of one complete rack, including hosts and switches. These entries stay with this system in your scenario.</p></div>`;
+ const fields=[num(r.id+'Kw','kW / rack',1,10000)];
+ if(!r.n)fields.push(num(r.id+'Chips','Chips / rack',1,10000,1));
+ if(r.cooling==='Unknown')fields.push(select(r.id+'Cooling','Cooling',['Unknown','Air','Liquid']));
+ return `<div class="rackinputs"><b>${r.vendor} ${r.name} · rack inputs</b>
+ <p class="small">${r.basis} ${rackSource(r)}</p>${estimateNote(r)}${group(fields)}
+ <p class="small">Replace an estimate with your own figure for one complete rack, including hosts and switches. These entries stay with this system in your scenario.</p></div>`;
 }
+const estimateNote=r=>r.est?`<p class="small"><b>${r.est.Kw?r.est.kind+' estimate · '+fmt(r.est.Kw)+' kW':'Rack power not found'}</b> · ${r.est.note} ${r.est.conf?`Our confidence${r.est.Kw?'':r.est.Cooling?' in the cooling type':' in that figure'}: ${r.est.conf}%.`:''} ${r.est.links.map(([n,u])=>source(u,n)).join(' · ')}</p>`:'';
 const chosen=()=>racks.find(r=>r.id===s.rack);
 function outlook(){
 return head('Site readiness','2030 outlook','See which AI systems fit a power budget, where cooling becomes a constraint and what it takes to deliver inference at scale.')+`<div id="global">${globalMetrics()}</div>
@@ -74,11 +75,11 @@ ${box(`<div class="row"><h2>What changes the investment case?</h2>${go('cost','M
 }
 function globalMetrics(){
  const r=chosen(), v=site(s,r);
- return stats([['All data centers · 2030','950 TWh',`${source(gridPower,'IEA projection')} · all data centers, +96% from 2025`],['AI-focused sites','3×',`Electricity use, 2025 to 2030 · ${source(gridPower,'IEA')}`],['Site power',fmt(s.mw)+' MW','Illustrative grid connection'],[r.name+' · 2030',v.pending?'Pending':fmt(v.count,0)+' racks',v.pending?v.binding:(r.kw==null?'Assumed load · ':'Limited by ')+v.binding.toLowerCase()]])
+ return stats([['All data centers · 2030','950 TWh',`${source(gridPower,'IEA projection')} · all data centers, +96% from 2025`],['AI-focused sites','3×',`Electricity use, 2025 to 2030 · ${source(gridPower,'IEA')}`],['Site power',fmt(s.mw)+' MW','Illustrative grid connection'],[r.name+' · 2030',v.pending?'Pending':fmt(v.count,0)+' racks',v.pending?v.binding:(r.kw==null?origin(s,r,'Kw')+' kW · ':'Limited by ')+v.binding.toLowerCase()]])
 }
 function rackPlot(){
  return box(`<div class="row"><h2>Rack readiness</h2>${seg('metric',['kW per rack','Chips per rack','Racks online','Accelerators'])}</div>
- <p class="small">Select a system to inspect it. Google and AWS publish topology details. Enter the missing rack assumptions to model your site.</p>
+ <p class="small">Select a system to inspect it. Google and AWS publish layouts but not rack power. Values marked Reported or Derived are estimates you can replace.</p>
  <div id="rackbars">${rackBars()}</div>${rackInputs(chosen())}
  <div id="insight">${rackInsight()}</div>
  <p class="note">Capacity screen only. Thermal design power, AC input and rack envelopes differ. Chip counts alone cannot establish speed or availability.</p>`);
@@ -89,19 +90,19 @@ function rackBars(){
  const max=Math.max(...data.map(d=>d.value??0),power?s.density:0,1)*1.05;
  return rackGroups.map(({title,rows},i)=>`<h3 class="band">${title}</h3>`+data.filter(d=>rows.includes(d.r)).map(({r,v,value})=>{
   const selected=r.id===s.rack;
-  const caption=chipsPer?(r.pair?2*v.n+' per pair':r.n==null?'Assumption':'Per rack'):power?(v.n==null?'Chips unknown':r.pair?v.n+' per rack × 2':v.n+' chips/rack'):v.binding;
-  const assumed=r.kw==null&&(chipsPer?r.n==null:true);
+  const caption=chipsPer?(r.pair?2*v.n+' per pair':'Per rack'):power?(v.n==null?'Chips unknown':r.pair?v.n+' per rack × 2':v.n+' chips/rack'):v.binding;
+  const from=value==null||r.kw!=null||(chipsPer&&r.n!=null)?'':origin(s,r,chipsPer?'Chips':'Kw')+' · ';
   return `<div class="barrow ${selected?'current':''}">
    <button class="${selected?'active':''}" data-set="rack" data-v="${r.id}" aria-pressed="${selected}"><small>${r.vendor}${r.access==='Cloud only'?' · cloud only':''}</small><b>${r.name}</b></button>
    ${value==null?`<button class="missing" data-set="rack" data-v="${r.id}" data-edit="true" aria-label="Edit assumptions for ${r.name}">${power?'Enter kW':chipsPer?'Enter chips':'Set inputs'}</button>`:
    `<div class="track">${value?`<div class="fill" style="width:${100*value/max}%;background:${selected?palette[0]:palette[i+1]}"></div>`:''}${power?`<i class="marker" style="left:${100*s.density/max}%"></i>`:''}</div>`}
-   <div class="num"><b>${value==null?'Unknown':fmt(value)+(power?' kW':'')}</b><small>${assumed&&value!=null?'Assumed · ':''}${caption}</small></div></div>`
+   <div class="num"><b>${value==null?'Unknown':fmt(value)+(power?' kW':'')}</b><small>${from}${caption}</small></div></div>`
  }).join('')).join('')+(power?`<div class="key"><span><i style="width:3px;background:#b64b14"></i>Rack limit · ${fmt(s.density)} kW</span><span>See each power basis below</span></div>`:'');
 }
 function rackInsight(){
  const r=chosen(),v=site(s,r);
  if(v.pending)return `<div class="warnbox"><b>${r.name} · capacity pending</b><br>Supply ${v.missing.join(' and ')} to calculate site capacity and cost.</div>`;
- return `<div class="${v.count?'call':'warnbox'}"><b>${r.name}${r.kw==null?' · scenario':''} &nbsp;·&nbsp; ${v.binding}</b><br>${v.count?`${fmt(v.count)} racks support ${fmt(v.devices)} physical accelerators${r.pair?` in ${fmt(v.count/2)} complete UltraServers`:''} at ${fmt(v.draw)} MW design load. ${fmt(v.gridRacks)} racks fit the grid budget and ${fmt(v.coolingRacks)} fit the cooling budget.`:v.start>2030?'The estimated online date falls after 2030.':blockedText(s,r,v)}</div>`
+ return `<div class="${v.count?'call':'warnbox'}"><b>${r.name}${r.kw==null?' · '+origin(s,r,'Kw').toLowerCase()+' kW':''} &nbsp;·&nbsp; ${v.binding}</b><br>${v.count?`${fmt(v.count)} racks support ${fmt(v.devices)} physical accelerators${r.pair?` in ${fmt(v.count/2)} complete UltraServers`:''} at ${fmt(v.draw)} MW design load. ${fmt(v.gridRacks)} racks fit the grid budget and ${fmt(v.coolingRacks)} fit the cooling budget.`:v.start>2030?'The estimated online date falls after 2030.':blockedText(s,r,v)}</div>`
 }
 function blockedText(s,r,v){
  if(v.binding==='Rack limit')return `The rack needs ${fmt(v.kw-s.density)} kW more capacity per position. More grid power alone will not close this gap.`;
@@ -113,10 +114,10 @@ function rackTable(){
  return box(`<div class="row"><h2>From chip to facility</h2>${go('inference','Test inference →')}</div><p>Three power boundaries per rack, with your shared IT allowance and PUE.</p>
  ${table(['System / source','Chips / rack','Access','Chip subtotal','Rack basis','IT incl. shared','Facility','Cooling','2030 limit'],racks.map(r=>{
  const v=site(s,r),kw=x=>x==null?'Unknown':fmt(x)+' kW';
- return tr([rackSource(r),fmt(v.n)+(r.n==null&&v.n?'*':''),r.access,kw(v.chip),kw(v.kw)+(r.kw==null&&v.kw?'*':''),kw(v.it),kw(v.gross),v.cooling+(r.cooling==='Unknown'&&v.cooling!=='Unknown'?'*':''),tag(v.binding,v.count?'good':'warn')],s.rack===r.id)
+ return tr([rackSource(r),fmt(v.n)+(r.n==null&&v.n?'*':''),r.access,kw(v.chip)+(r.partWatts?'†':''),kw(v.kw)+(r.kw==null&&v.kw?'*':''),kw(v.it),kw(v.gross),v.cooling+(r.cooling==='Unknown'&&v.cooling!=='Unknown'?'*':''),tag(v.binding,v.count?'good':'warn')],s.rack===r.id)
  }))}
- <p class="small">* User assumption. AWS counts include complete two-rack UltraServers only. Dashes indicate missing values.</p>
- ${details('System layouts and power sources',racks.map(r=>`<p class="small"><b>${rackSource(r)}</b> · ${r.basis}</p>`).join(''))}
+ <p class="small">* Estimate or your input. † Uses chip power from a partner or the press. AWS counts include complete two-rack UltraServers only.</p>
+ ${details('System layouts and power sources',racks.map(r=>`<p class="small"><b>${rackSource(r)}</b> · ${r.basis}</p>${estimateNote(r)}`).join(''))}
  <p class="note">Chip totals are already inside rack power. This screen assumes site-wide cooling removes all IT heat. It does not check the share of heat that liquid-cooled racks still reject to room air. It treats rack limits as usable after redundancy. Grid, cooling, commissioning and supply feasibility require confirmation. Operational 2030 capacity is conditional on vendor delivery.</p>`);
 }
 function cost(){
@@ -133,7 +134,7 @@ function costResult(){
  if(v.pending)return `<div class="warnbox">${r.name} requires ${v.missing.join(' and ')} before costs can be calculated. ${go('outlook','See rack readiness')}</div>`;
  if(s.idle>s.busy)return '<div class="warnbox">Idle power exceeds busy power. Correct the load fractions.</div>';
  if(!v.n)return `<div class="warnbox"><b>No ${r.name} server fits this rack.</b> ${blockedText(s,r,v)} Change the site assumptions on the 2030 outlook page to model costs.</div>`;
- return `<p class="small">Rack modeled · ${r.name}${r.kw==null?' · assumed rack inputs':''}${r.pair?' · enter half of each two-rack total per rack':''} · ${v.n} accelerators · ${fmt(v.kw)} kW${v.servers?` · ${v.servers} servers, set by your rack and air limits`:''}</p>`+stats([['Annual energy · rack',fmt(a.kwh/1e6,2)+' GWh','At modeled load'],['Electricity · rack / year',usd(a.energy),'No demand charges'],['Owned · $/M output',usd(a.unit),a.unit?'Input scenario':'Missing costs or throughput'],['Cloud · $/M output',usd(a.cloud),a.cloud?'Reserved 8,760 hours':'Missing rent or throughput']])
+ return `<p class="small">Rack modeled · ${r.name}${r.kw==null?' · '+origin(s,r,'Kw').toLowerCase()+' rack power':''}${r.pair?' · enter half of each two-rack total per rack':''} · ${v.n} accelerators · ${fmt(v.kw)} kW${v.servers?` · ${v.servers} servers, set by your rack and air limits`:''}</p>`+stats([['Annual energy · rack',fmt(a.kwh/1e6,2)+' GWh','At modeled load'],['Electricity · rack / year',usd(a.energy),'No demand charges'],['Owned · $/M output',usd(a.unit),a.unit?'Input scenario':'Missing costs or throughput'],['Cloud · $/M output',usd(a.cloud),a.cloud?'Reserved 8,760 hours':'Missing rent or throughput']])
  +box(`<h2>Utilization sensitivity · ${r.name}</h2>
  ${table(['Serving load','Annual power bill','Capital / M tokens','Total owned / M','Cloud / M'],[...new Set([30,60,90,s.util])].sort((a,b)=>a-b).map(u=>{let e=economics(s,r,u);return tr([u+'%',usd(e.energy),e.tokens&&e.capital!=null?usd(e.capital*1e6/e.tokens):'—',usd(e.unit),usd(e.cloud)],s.util===u)}))}
  <div class="call">The ${fmt(s.mw)} MW scenario fits <b>${fmt(v.count)} racks</b> under the stated constraints. ${v.count?`Modeled annual facility use is <b>${fmt(v.annual)} GWh</b>. ${a.capex?'Installed capital is '+usd(a.capex*v.count)+'.':'Installed capital requires cost inputs.'}`:'Check the rack limit and grid timing before extrapolating costs.'}</div>
@@ -158,14 +159,17 @@ function speedLabel(c){
 }
 const speedNote=(id='')=>`<p class="small"><b>Estimated decode speed</b> · ${source(models.q8.source,'Qwen3 8B')}, one user, 8-bit weights, 4,096 tokens, 2-byte cache, 75% of peak memory bandwidth. ${source('https://jax-ml.github.io/scaling-book/inference/','Bandwidth model')}. Actual speed depends on runtime and workload. <button class="info" data-preset="reference" data-device="${id}">Try this workload →</button></p>`;
 const when=c=>c.timing||c.year;
+const watts=c=>{const [a,b]=c.w_range||[];return c.w?fmt(c.w)+' W':a?(b?`${fmt(a)}–${fmt(b)} W`:`&gt;${fmt(a)} W`):'—'};
+const powerCell=c=>watts(c)+(c.w_kind?`<small>${c.w_kind}</small>`:'');
+const powerReviewed='2026-12-26';
 function comparison(){
  const list=picked();
  return box(`<div class="row"><h2>Side by side · ${list.length} of 4</h2></div>
  ${list.length?table(['Per device',...list.map(c=>`${more(c)} <button aria-label="Remove ${esc(c.name)}" data-pick="${c.id}">×</button>`)],[
  ['Estimated speed',speedLabel],['Peak bandwidth',tb],['Group',c=>c.group],['Stage',c=>tag(c.stage,c.stage==='Released'?'good':'warn')],['Access',c=>c.access],['Memory',c=>labeled(c)+`<small>${c.mem||'—'}${c.gb?' · '+basisNote(c):''}</small>`],
- ['Power rating',c=>c.w?fmt(c.w)+' W':'—'],['BF16 dense peak',c=>c.bf16?fmt(c.bf16)+' TFLOPS':'—'],['FP8 dense peak',c=>c.fp8?fmt(c.fp8)+' TFLOPS':'—'],['Role',c=>c.role==='Both'?'Prefill + decode':c.role||'Unknown'],['Model fit',c=>c.gb?`<button data-lab="${c.id}">${models[s.model].api?'Try Qwen3 8B':'Run in lab'} →</button>`:'Unverified']
+ ['Power per chip',powerCell],['Chips per system',c=>c.scale||'—'],['BF16 dense peak',c=>c.bf16?fmt(c.bf16)+' TFLOPS':'—'],['FP8 dense peak',c=>c.fp8?fmt(c.fp8)+' TFLOPS':'—'],['Role',c=>c.role==='Both'?'Prefill + decode':c.role||'Unknown'],['Model fit',c=>c.gb?`<button data-lab="${c.id}">${models[s.model].api?'Try Qwen3 8B':'Run in lab'} →</button>`:'Unverified']
  ].map(([title,render])=>tr([title,...list.map(render)]))):'<p>Select up to four devices in the catalog below.</p>'}
- ${speedNote()}<p class="note">Published specifications and calculated dense peaks. Maximum ratings differ by form factor. Missing fields remain blank. Memory shows each vendor’s own label. Where a vendor does not say whether GB is binary, true capacity could be 7.4% higher, so small gaps are not meaningful. Rubin’s sparse NVFP4 and AMD’s MXFP4 figures cannot be compared directly. Select a name for details.</p>`);
+ ${speedNote()}<p class="note">Published specifications and calculated dense peaks. Maximum ratings differ by form factor. Missing fields remain blank. Power is the vendor’s design rating unless a label says otherwise. A measured average sits well below a design rating, so do not compare the two. Memory shows each vendor’s own label. Where a vendor does not say whether GB is binary, true capacity could be 7.4% higher, so small gaps are not meaningful. Rubin’s sparse NVFP4 and AMD’s MXFP4 figures cannot be compared directly. Select a name for details.</p>`);
 }
 function compare(){
  return head('Hardware evidence','Accelerator comparison','Compare memory, bandwidth, access and power. Change the selection below or choose any point on the chart to see its evidence.')
@@ -204,7 +208,7 @@ function catalog(){
   if(!list.length)return '';
   return `<h3 class="band">${title} <span>${list.length}</span></h3>`+table(['Configuration','Est. speed','Peak bandwidth','Compare','Memory','Year / target','Access','Status','Power'],list.map((c,i)=>tr([
    more(c)+`<small>${c.kind} · ${c.mem||'Memory unknown'}</small>`,`<b class="speed">${speedLabel(c)}</b>`,tb(c),
-   `<button class="line" data-pick="${c.id}">${picked().includes(c)?'Remove':'+ Add'}</button>`,labeled(c),when(c),c.access,tag(stale(c)?'Stale':c.stage),c.w?fmt(c.w)+' W':'—'
+   `<button class="line" data-pick="${c.id}">${picked().includes(c)?'Remove':'+ Add'}</button>`,labeled(c),when(c),c.access,tag(stale(c)?'Stale':c.stage),powerCell(c)
   ],picked().includes(c),!more8&&i>=4)))
  }).join('')+(deviceGroups.some(t=>rows.filter(c=>c.group===t).length>4)?moreButton(rows.length,4):'')+(!rows.length?'<div class="call">No matches. Clear the filters to see other products.</div>':'')
 }
@@ -301,6 +305,15 @@ function method(){
  tr(['Inference','Total weights plus per-layer KV cache and allowance. Peak limits and adjustable operating factors are distinct.','Hardware and runtime test with the same model, quality, batch and latency.']),
  tr(['Economics','User-provided costs, average power at active and idle loads and delivered tokens.','Contract pricing, availability, metered load and financial assumptions.'])])}
  <p class="note">Each device carries its own check date and lists any claim its sources did not confirm. Blank fields are unpublished or not found. Current releases exclude evidence older than 120 days. Introduction years can precede retail or cloud availability. Targets are retained separately from availability. Peak BF16 and FP8 figures are dense. Where a vendor publishes only a labeled sparse peak, the dense value is half. For AWS and Intel devices the dense reading is inferred from the vendor’s own tables, and each device’s details say how. Google TPU and AMD MI455X/MI450X FP8 figures are left out because their sources do not settle the basis.</p>`)
+ +box(`<h2>How power figures are labeled</h2>${table(['Label','What it means'],[
+ tr(['No label','The chip vendor’s own design rating.']),
+ tr(['Partner spec','Published by a server maker that sells the chip.']),
+ tr(['Measured average','Google’s fleet measurement per TPU. Actual use, not a design limit.']),
+ tr(['Whole processor','A shared limit for CPU and graphics together.']),
+ tr(['Reported','Press or analyst figure the vendor has not confirmed.']),
+ tr(['Derived','Calculated here from published ratios.']),
+ tr(['Reports disagree','A range covering conflicting third-party figures.'])])}
+ <p>Each estimate shows our confidence, which is a judgment and not a statistic. Rack power is filled in only at 60% or higher. No usable power figure was found for ${chips.filter(c=>!c.w&&!c.w_range).map(c=>c.name).join(', ')}.</p>`)
  +box(`<h2>Two measurements that cannot be ranked together</h2>${table(['Test','Throughput','Workload and gaps'],[
  tr([source(intelBench,'Intel D270'),'2,119.5 output tok/s aggregate','Intel preproduction result. One card, Qwen4-35B-A3B, MXFP4 weights and KV, vLLM, 64 requests, 8,192 in / 1,024 out. Mean first token 2.137 s. Prefix caching enabled, hit rate unknown. MTP acceptance length 2.60.']),
  tr([source(amdBench,'AMD MI455X'),'21,333 tok/s per GPU','AMD-tested DeepSeek-R1 in an MLPerf Offline configuration. Device count, precision and latency target unspecified here. No claim of an independently audited submission.'])])}
@@ -315,9 +328,10 @@ const views={guide,outlook,compare,inference,cost,pipeline,signals,method};
 const allowed={category:['All',...deviceGroups],page:Object.keys(pages),chip:chips.filter(c=>c.gb||c.role==='Paired').map(x=>x.id),rack:racks.map(x=>x.id),model:Object.keys(models),compute:['bf16','fp8','int4','fp4'],vendor:options(chips,'vendor'),access:options(chips,'access'),stage:[...options(chips,'stage'),'Current releases'],region:options(watch,'region'),lever:['All','Both','Cost','Speed'],sort:['Featured','Memory','Bandwidth','Year'],metric:['kW per rack','Chips per rack','Racks online','Accelerators'],show:['Include targets','Released only'],asof:['2026-01','2026-12'],unit:['GB','GiB'],liquid:['Yes','No'],bits:[4,8,16],cache:[1,2]};
 function urlState(){
  const params=new URLSearchParams();
- for(const [k,v] of Object.entries(s))if(v!==defaults[k]&&v!==null)params.set(k,v);
+ // An emptied rack estimate must survive a reload, so record it as an empty value.
+ for(const [k,v] of Object.entries(s))if(v!==defaults[k]&&(v!==null||Object.hasOwn(rackFields,k)))params.set(k,v??'');
  if(query)params.set('q',query);
- if([...params].length)params.set('v','1.5');
+ if([...params].length)params.set('v','1.6');
  return location.pathname+([...params].length?'#'+params:'');
 }
 function restore(){
@@ -328,7 +342,8 @@ function restore(){
  for(const [k,v] of p){
    if(!Object.hasOwn(defaults,k))continue;
    if(Object.hasOwn(rackFields,k)){
-    if(k.endsWith('Cooling')){if(['Air','Liquid'].includes(v))s[k]=v}
+    if(k.endsWith('Cooling')){if(['Air','Liquid','Unknown'].includes(v))s[k]=v}
+    else if(v==='')s[k]=null;
     else if(Number(v)>=1&&Number(v)<=10000&&(!k.endsWith('Chips')||Number.isInteger(Number(v))))s[k]=Number(v);
     continue;
    }
@@ -384,8 +399,8 @@ function notify(msg){$('#toast').textContent=msg;clearTimeout(observer);observer
 function modal(html){const d=$('#dialog');if(d.open)d.close();d.innerHTML=`<button class="close line" data-close>Close ×</button>${html}`;d.querySelector('h2').id='dialog-title';d.showModal()}
 function info(c){
  modal(`<div class="label">${c.vendor} · ${c.kind}</div><h2>${c.name}</h2>${tag(c.stage)} ${tag(c.access)} ${tag(c.year)} ${stale(c)?tag('Stale','warn'):''}
- <p>${c.group} · ${c.note}</p><p><b>${speedLabel(c)}</b> · reference workload</p>${c.gb&&c.bw?speedNote(c.id):''}${table(['Vendor specification','Value'],[['Role',c.role==='Both'?'Prefill + decode':c.role||'Unknown'],['Year',when(c)],['Labeled capacity',labeled(c)],['Planning capacity',unit(memory(c),3)],['Memory format',c.mem||'—'],['Peak bandwidth',tb(c)],['Power rating',c.w?fmt(c.w)+' W':'—'],['Dense BF16 peak',c.bf16?fmt(c.bf16)+' TFLOPS':'—'],['Dense FP8 peak',c.fp8?fmt(c.fp8)+' TFLOPS':'—']].map(row=>tr(row)))}
- <p class="small">Basis · ${c.mib?'Exact observed MiB':c.basis==='Unknown'?'Unspecified, decimal if available':c.basis}. ${[c.gb,c.bw,c.w,c.bf16,c.fp8].filter(x=>x==null).length} of 5 quantitative fields unavailable. Last checked ${day(c.checked)}.${c.fp8_basis?' FP8: '+esc(c.fp8_basis):''}</p>${c.unconfirmed?.length?`<div class="warnbox"><b>Not confirmed by the sources reviewed</b><br>${esc(c.unconfirmed.join(', '))}</div>`:''}
+ <p>${c.group} · ${c.note}</p><p><b>${speedLabel(c)}</b> · reference workload</p>${c.gb&&c.bw?speedNote(c.id):''}${table(['Specification','Value'],[['Role',c.role==='Both'?'Prefill + decode':c.role||'Unknown'],['Year',when(c)],['Labeled capacity',labeled(c)],['Planning capacity',unit(memory(c),3)],['Memory format',c.mem||'—'],['Peak bandwidth',tb(c)],['Power per chip',powerCell(c)],['Chips per system',c.scale||'—'],['Dense BF16 peak',c.bf16?fmt(c.bf16)+' TFLOPS':'—'],['Dense FP8 peak',c.fp8?fmt(c.fp8)+' TFLOPS':'—']].map(row=>tr(row)))}
+ <p class="small">Basis · ${c.mib?'Exact observed MiB':c.basis==='Unknown'?'Unspecified, decimal if available':c.basis}. ${[c.gb,c.bw,c.w??c.w_range,c.bf16,c.fp8].filter(x=>x==null).length} of 5 quantitative fields unavailable. Last checked ${day(c.checked)}. Power and chip counts reviewed ${day(powerReviewed)}.${c.w_basis?' Power: '+esc(c.w_basis)+(c.w_conf?` Our confidence: ${c.w_conf}%.`:''):''}${c.fp8_basis?' FP8: '+esc(c.fp8_basis):''}</p>${c.unconfirmed?.length?`<div class="warnbox"><b>Not confirmed by the sources reviewed</b><br>${esc(c.unconfirmed.join(', '))}</div>`:''}
  <p>${sourceList(c)}</p><div class="actions">${c.gb||c.role==='Paired'?`<button class="primary" data-lab="${c.id}">${models[s.model].api?'Try Qwen3 8B':'Check inference'} →</button>`:''}<button data-pick="${c.id}" class="line">${picked().includes(c)?'Remove from comparison':'Add to comparison'}</button></div>`)
 }
 const rackCosts=['system','fabric','build','ops','spares','measured','rent'];
@@ -431,7 +446,7 @@ document.addEventListener('click',async e=>{
  if(a.set){
   if(a.set==='rack'&&s.rack!==a.v)clearRackCosts();
   s[a.set]=a.v;render();announce();
-  if(a.set==='rack'&&chosen().kw==null){
+  if(a.set==='rack'&&site(s,chosen()).pending){
    const panel=$('.rackinputs');
    panel.scrollIntoView({block:'nearest'});panel.querySelector('input').focus({preventScroll:true})
   }
@@ -445,7 +460,7 @@ document.addEventListener('click',async e=>{
  if(a.group){return modal(`<h2>Devices at this point</h2><div class="actions">${a.group.split(',').map(id=>`<button class="line" data-info="${id}">${label(by(id))}</button>`).join('')}</div>`)}
  if(a.clean){query='';Object.assign(s,{category:'All',vendor:'All',stage:'All',access:'All',sort:'Featured'});render();return}
  if(a.preset){if(a.preset==='apply'){const n=demand(s).users;if(n>1e7)return notify('Demand exceeds the lab session limit');s.users=n;window.scrollTo(0,0)}else{if(presets[a.preset].rack)clearRackCosts();Object.assign(s,presets[a.preset]);s.override=null;if(presets[a.preset].chip)s.compute='bf16'}render();return}
- if(a.download){const blob=new Blob([JSON.stringify({schema:'1.4',exported:new Date().toISOString().slice(0,10),records:a.download==='chips'?chips:watch},null,2)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=a.download+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);return}
+ if(a.download){const blob=new Blob([JSON.stringify({schema:'1.6',exported:new Date().toISOString().slice(0,10),records:a.download==='chips'?chips:watch},null,2)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=a.download+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);return}
  if(el.id==='reset'){s={...defaults,page:s.page};query='';render();notify('All scenario inputs reset');return}
  if(el.id==='share'){if(rackCosts.some(k=>s[k]!=null)&&!confirm('This link will include the cost and throughput figures you entered. Copy the complete scenario?'))return;sync();try{await navigator.clipboard.writeText(location.href);notify('Scenario link copied, including your inputs')}catch{modal(`<h2>Scenario link</h2><input readonly value="${esc(location.href)}">`);$('#dialog input').select()}}
 });

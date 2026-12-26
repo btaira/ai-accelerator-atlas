@@ -2,8 +2,8 @@
 const vm=require('node:vm'), fs=require('node:fs'), assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
 const app=read('app.js');
-const {chips,watch,racks,models,deviceGroups,modelGroups,lab,kvGB,memory,site,demand,economics,stale,defaults,legacy}=
- vm.runInNewContext([read('chips.js'),read('watch.js'),read('engine.js'),app.slice(0,app.indexOf('// Version 1.0 links'))+app.match(/const legacy=.*;/)[0], '({chips,watch,racks,models,deviceGroups,modelGroups,lab,kvGB,memory,site,demand,economics,stale,defaults,legacy})'].join('\n'));
+const {chips,watch,racks,models,deviceGroups,modelGroups,lab,kvGB,memory,site,demand,economics,stale,origin,defaults,legacy}=
+ vm.runInNewContext([read('chips.js'),read('watch.js'),read('engine.js'),app.slice(0,app.indexOf('// Version 1.0 links'))+app.match(/const legacy=.*;/)[0], '({chips,watch,racks,models,deviceGroups,modelGroups,lab,kvGB,memory,site,demand,economics,stale,origin,defaults,legacy})'].join('\n'));
 let tested=0;
 function check(x,what){assert.ok(x,what);tested++}
 function near(a,b,e=.0001){check(Math.abs(a-b)<e,`${a} expected ${b}`)}
@@ -48,19 +48,27 @@ near(site(old,rack('b200')).count,600);
 near(site(defaults,rack('rubin')).count,Math.floor(100000/(227*1.08*1.3)));
 check(racks.length===12&&new Set(racks.map(r=>r.id)).size===12,'twelve unique rack entries');
 check(racks.filter(r=>r.kw).length===5&&racks.filter(r=>r.kw).every(r=>site(defaults,r).count>0),'published systems fit');
+check(racks.filter(r=>site(defaults,r).pending).map(r=>r.id).join()==='tpu8t,tpu8i,trn3g1,trn3g2','only racks without a usable estimate stay pending');
 for(const r of racks.filter(r=>!r.kw)){
- const v=site(defaults,r);
- check(v.pending&&v.count===null&&v.devices===null&&v.gross===null&&economics(defaults,r,60).energy===null,'unknown power '+r.id);
+ const v=site(defaults,r), none={...defaults,[r.id+'Kw']:null}, w=site(none,r);
+ check(w.pending&&w.count===null&&w.devices===null&&w.gross===null&&economics(none,r,60).energy===null,'unknown power '+r.id);
+ check(r.est.note&&(r.est.conf===undefined||r.est.conf>0)&&r.est.links.every(([n,u])=>n&&u.startsWith('https://')),'estimate explained '+r.id);
+ check(!r.est.Kw||(r.est.conf>=60&&['Reported','Derived'].includes(r.est.kind)&&r.est.links.length>0&&v.kw===r.est.Kw&&v.count>0),'prefilled estimate is sourced '+r.id);
+ check(!r.est.Kw||(origin(defaults,r,'Kw')===r.est.kind&&origin({...defaults,[r.id+'Kw']:r.est.Kw+1},r,'Kw')==='Your input'),'estimate label drops once edited '+r.id);
  check(new URL(r.url).protocol==='https:'&&(!r.url2||new URL(r.url2).protocol==='https:'),'rack sources '+r.id);
 }
 const sim=(id,inputs)=>site({...defaults,...inputs},rack(id));
 near(sim('ironwood',{ironwoodKw:100}).devices,600*64);
-check(sim('tpu4',{ironwoodKw:100}).pending,'no cross-system assumptions');
-check(sim('tpu8i',{tpu8iKw:100}).pending&&sim('tpu8t',{tpu8tKw:100,tpu8tChips:4.2}).pending,'pods do not specify cabinet counts');
+check(sim('tpu8t',{ironwoodKw:100}).pending,'no cross-system assumptions');
+near(sim('tpu8t',{tpu8tKw:100,slots:1}).devices,9600/300);
+// Derived TPU v4 rack power: Ironwood pod at 144 racks x 100 kW, scaled by the published pod power ratio.
+check(Math.round(144*100*20/123/64)===rack('tpu4').est.Kw,'TPU v4 derivation');
+check(racks.every(r=>!r.watts||r.unit||site(defaults,r).chip<site(defaults,r).kw),'chip power stays inside rack power');
+check(sim('tpu8i',{tpu8iKw:100}).pending&&sim('tpu8i',{tpu8iKw:100,tpu8iChips:4.2}).pending,'pods do not specify cabinet counts');
 near(sim('tpu8i',{tpu8iKw:100,tpu8iChips:32,slots:1}).devices,32);
 near(sim('ironwood',{ironwoodKw:100,liquid:'No'}).count,0);
 for(const [id,n] of [['trn2',32],['trn3g1',32],['trn3g2',72]]){
- const x={[id+'Kw']:100};
+ const x={[id+'Kw']:100,[id+'Cooling']:'Unknown'};
  check(sim(id,x).pending,'cooling required '+id);
  near(sim(id,{...x,[id+'Cooling']:'Air'}).count,0);
  x[id+'Cooling']='Liquid';
@@ -92,6 +100,13 @@ for(const c of chips.filter(c=>c.gb&&c.bw&&c.role==='Both')){
  near(run(referenceRun,c.id).expected.estimate,c.bw*750/(8.2+36*8*128*4*4096/1e9));
 }
 check(run(referenceRun,'d480').expected.estimate===null,'no bandwidth means no reference rate');
+const kinds=['Partner spec','Measured average','Whole processor','Reported','Reports disagree'];
+for(const c of chips.filter(c=>c.w_kind||c.w_range)){
+ check(kinds.includes(c.w_kind)&&c.w_basis&&c.w_conf>0&&c.w_conf<=100,'labeled power '+c.id);
+ check(!(c.w&&c.w_range)&&(!c.w_range||(c.w_range[0]>0&&(c.w_range[1]===null||c.w_range[1]>c.w_range[0]))),'one power form '+c.id);
+}
+check(chips.filter(c=>!c.w&&!c.w_range).length===15&&chips.filter(c=>!c.w&&!c.w_range).every(c=>c.unconfirmed.includes('vendor power rating')),'remaining power gaps are listed');
+check(chips.every(c=>c.scale===undefined||c.scale.length>5),'chips per system is text');
 near(site(defaults,rack('b200')).kw,28.6);
 near(site(defaults,rack('b200')).n,16);
 near(site({...defaults,air:60},rack('b200')).n,32);
