@@ -16,7 +16,7 @@ Open `index.html` in a browser, or run `python -m http.server 8000` from the rep
 
 ## Evidence and maintenance
 
-Version 1.6 · 2026-12-26. New system and model evidence reviewed 2026-12-26. Power and chip counts reviewed 2026-12-26. Device and watchlist check dates remain per record. The catalog contains 46 configurations and the watchlist contains 31 entries. Coverage is selective. Use Git history for source changes. Before refreshing, check the primary sources, then set `checked` and `unconfirmed` on each affected record and update any changed assumptions or conflicting claims. Recheck at least every 120 days. JSON exports contain the evidence snapshot. A source check date is distinct from a product date.
+Version 1.6.1 · 2026-12-26. New system and model evidence reviewed 2026-12-26. Power and chip counts reviewed 2026-12-26. Device and watchlist check dates remain per record. The catalog contains 46 configurations and the watchlist contains 31 entries. Coverage is selective. Use Git history for source changes. Before refreshing, check the primary sources, then set `checked` and `unconfirmed` on each affected record and update any changed assumptions or conflicting claims. Recheck at least every 120 days. JSON exports contain the evidence snapshot. A source check date is distinct from a product date.
 
 The browser loads structured records from `chips.js` and `watch.js`, calculations from `engine.js`, explanations from `guide.js` and interactive views from `app.js`. No model-price feed, analytics or credential storage. Verify the served edition on GitHub Pages after a release.
 
@@ -41,6 +41,7 @@ The opening illustration lives in `grid.webp`. Two images under `art/` supply th
 
 ## Release history
 
+- **1.6.1 · 2026-12-26** — Added the version row, All sites and GitHub links, and a Light / Dark / Auto chooser with a dark theme. No data or calculation changes. The row is in `index.html`; its power-gap count is checked by the tests.
 - **1.6 · 2026-12-26** — Filled 13 of 28 missing chip power figures (10 single values, 3 floors or ranges), three of seven missing rack loads, the TPU 8t rack count and three AWS cooling types. Added evidence labels, confidence and chips per system. Fifteen chips and four racks still lack a usable power figure.
 - **1.5 · 2026-12-26** — Illustrated the path from grid power to AI output, added seven interactive chapter cards and updated page headers, mobile navigation and the sharing preview.
 - **1.4 · 2026-12-26** — Added Google, AWS and DGX GB200 rack scenarios, grouped inference choices, hosted API demand planning and per-device reference speed estimates.

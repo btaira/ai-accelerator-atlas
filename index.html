@@ -2,17 +2,50 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Accelerator Atlas · 2030 infrastructure outlook</title>
+<script>/* Saved theme, before first paint. The key is shared by every btaira.github.io page. */
+try { const t = localStorage.getItem('bt-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
 <meta name="description" content="Compare AI accelerator deployments against power, cooling, cost and inference constraints through 2030.">
 <meta property="og:type" content="website"><meta property="og:title" content="Accelerator Atlas · 2030 infrastructure outlook">
 <meta property="og:description" content="Compare AI accelerator deployments against power, cooling, cost and inference constraints through 2030.">
 <meta property="og:url" content="https://btaira.github.io/ai-accelerator-atlas/"><meta property="og:image" content="https://btaira.github.io/ai-accelerator-atlas/preview.jpg?v=1.6">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Accelerator Atlas: AI infrastructure readiness through 2030"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' stroke='%23101b45' stroke-width='3'%3E%3Cpath d='M12 2v36M20 2v36M28 2v36M2 12h36M2 20h36M2 28h36'/%3E%3Crect x='6' y='6' width='28' height='28' rx='5' fill='%2387d3ff'/%3E%3Cpath d='M22 8 12 22h6l-1 10 11-15h-7z' fill='%23ffe34d' stroke-width='1.5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1.6">
-<script defer src="chips.js?v=1.6"></script><script defer src="watch.js?v=1.6"></script><script defer src="engine.js?v=1.6"></script><script defer src="guide.js?v=1.6"></script><script defer src="app.js?v=1.6"></script></head>
+<link rel="stylesheet" href="style.css?v=1.6.1">
+<script defer src="chips.js?v=1.6.1"></script><script defer src="watch.js?v=1.6.1"></script><script defer src="engine.js?v=1.6.1"></script><script defer src="guide.js?v=1.6.1"></script><script defer src="app.js?v=1.6.1"></script></head>
 <body><header><div class="wrap top"><a href="#v=1.6" class="brand" data-go="guide" aria-label="Accelerator Atlas home"><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#101b45" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v36M20 2v36M28 2v36M2 12h36M2 20h36M2 28h36"/><rect x="6" y="6" width="28" height="28" rx="5" fill="#87d3ff"/><rect x="10" y="10" width="20" height="20" rx="2" fill="#fffdf7" stroke-width="1.4"/><path d="M22 9 13 22h6l-1 9 9-14h-6z" fill="#ffe34d" stroke-width="1.5"/></svg>Accelerator <span>Atlas</span></a>
 <nav aria-label="Sections" id="nav"></nav>
-<button id="share" class="line"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 13 4-4m-6 2-2 2a4 4 0 0 0 6 6l3-3m1-3 2-2a4 4 0 1 0-6-6L9 8"/></svg>Share</button></div></header>
+<button id="share" class="line"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 13 4-4m-6 2-2 2a4 4 0 0 0 6 6l3-3m1-3 2-2a4 4 0 1 0-6-6L9 8"/></svg>Share</button>
+<div class="site-nav" role="group" aria-label="Site">
+  <a href="https://btaira.github.io/ai-github-pages/" title="All sites" aria-label="All sites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>All sites</span></a>
+  <a href="https://github.com/btaira/ai-accelerator-atlas" title="GitHub repository" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 22v-3.6c0-.9.1-1.4.6-1.9-3.7-.5-7.2-1.6-7.2-7A5.5 5.5 0 0 1 4 5.6 5.2 5.2 0 0 1 4.1 2S5.6 1.6 8 3.4a14 14 0 0 1 8 0C18.4 1.6 19.9 2 19.9 2a5.2 5.2 0 0 1 .1 3.6 5.5 5.5 0 0 1 1.6 3.9c0 5.4-3.5 6.5-7.2 7 .5.5.6 1.1.6 2V22M9 19.5c-4.8 1.7-4.6-2.7-7-2.7"/></svg><span>GitHub</span></a>
+  <label class="site-theme" title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="theme-icon" d=""/></svg><select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto" selected>Auto</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+</div></div></header>
+<div class="wrap vb-wrap"><div class="verbar" id="verbar" role="group" aria-label="Version and data dates"><span class="vb-ver">v1.6.1</span><span class="vb-date">Evidence checked December 24, 2026; power figures December 26</span><span class="vb-stale">15 of 46 devices without a power figure</span><span class="vb-fresh">Next refresh: by April 23, 2027</span></div></div>
 <main class="wrap" id="app"><noscript>Enable JavaScript to use the interactive Atlas.</noscript></main>
-<footer class="wrap"><span>Accelerator Atlas &nbsp; / &nbsp; Research edition 1.6 &nbsp; · &nbsp; <span id="checked"></span></span><div><button data-go="guide">How it works</button> <button data-go="method">Sources &amp; methods</button> <button id="reset">Reset inputs</button> <button onclick="window.print()">Print</button></div></footer><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" role="status"></div><div id="live" class="sr" aria-live="polite"></div>
+<footer class="wrap"><span class="hist">Accelerator Atlas &nbsp; / &nbsp; Research edition <span id="ver">1.6.1</span> &nbsp; · &nbsp; <a href="https://github.com/btaira/ai-accelerator-atlas/commits/main/" target="_blank" rel="noopener">Version history</a> &nbsp; · &nbsp; <span id="checked"></span></span><div><button data-go="guide">How it works</button> <button data-go="method">Sources &amp; methods</button> <button id="reset">Reset inputs</button> <button onclick="window.print()">Print</button></div></footer><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" role="status"></div><div id="live" class="sr" aria-live="polite"></div>
+<script>
+{
+/* Theme chooser */
+const ICON = {
+  light: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6L20 4',
+  dark: 'M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z',
+  auto: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 2v20'
+};
+const root = document.documentElement, pick = document.getElementById('theme');
+let theme = 'auto';
+try { theme = localStorage.getItem('bt-theme') || 'auto'; } catch {}
+if (!ICON[theme]) theme = 'auto';
+const show = () => { pick.value = theme; document.getElementById('theme-icon').setAttribute('d', ICON[theme]); };
+const pin = () => { if (theme !== 'auto' && root.dataset.theme !== theme) root.dataset.theme = theme; };
+pick.addEventListener('change', () => {
+  theme = pick.value;
+  if (theme === 'auto') delete root.dataset.theme;
+  pin(); show();
+  try { localStorage.setItem('bt-theme', theme); } catch {}
+});
+/* Claude's artifact viewer also sets data-theme; a pinned choice wins over it. */
+new MutationObserver(pin).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+pin(); show();
+}
+</script>
 </body></html>

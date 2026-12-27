@@ -162,5 +162,8 @@ const effects={
 };
 for(const e of guideText.EFFECTS)check(effects[e.id]?.(),'guide effect '+e.id);
 check(Object.keys(effects).length===guideText.EFFECTS.length,'every effect is tested');
+const home=read('index.html'), gaps=chips.filter(c=>c.w===null&&!c.w_range).length;
+check(home.includes(`${gaps} of ${chips.length} devices without a power figure`),'version row counts the power gaps');
+check(home.match(/vb-ver">v([\d.]+)</)[1]===home.match(/id="ver">([\d.]+)</)[1],'version row matches the footer');
 console.log(`${tested} checks passed for ${chips.length} device records and ${watch.length} watchlist entries`);
 
