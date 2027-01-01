@@ -16,7 +16,7 @@ Open `index.html` in a browser, or run `python -m http.server 8000` from the rep
 
 ## Evidence and maintenance
 
-Version 1.6.2 · 2027-01-01. New system and model evidence reviewed 2026-12-26. Power and chip counts reviewed 2026-12-26. Device and watchlist check dates remain per record. The catalog contains 46 configurations and the watchlist contains 31 entries. Coverage is selective. Use Git history for source changes. Before refreshing, check the primary sources, then set `checked` and `unconfirmed` on each affected record and update any changed assumptions or conflicting claims. Recheck at least every 120 days. JSON exports contain the evidence snapshot. A source check date is distinct from a product date.
+Version 1.6.3 · 2027-01-01. New system and model evidence reviewed 2026-12-26. Power and chip counts reviewed 2026-12-26. Device and watchlist check dates remain per record. The catalog contains 46 configurations and the watchlist contains 31 entries. Coverage is selective. Use Git history for source changes. Before refreshing, check the primary sources, then set `checked` and `unconfirmed` on each affected record and update any changed assumptions or conflicting claims. Recheck at least every 120 days. JSON exports contain the evidence snapshot. A source check date is distinct from a product date.
 
 The browser loads structured records from `chips.js` and `watch.js`, calculations from `engine.js`, explanations from `guide.js` and interactive views from `app.js`. No model-price feed, analytics or credential storage. Verify the served edition on GitHub Pages after a release.
 
@@ -41,6 +41,7 @@ The opening illustration lives in `grid.webp`. Two images under `art/` supply th
 
 ## Release history
 
+- **1.6.3 · 2027-01-01** — [docs/nvl72-nvl144-vendor-docs.md](docs/nvl72-nvl144-vendor-docs.md) added: official Lenovo/HPE/Supermicro/Dell/NVIDIA/Schneider NVL72 datasheets, QuickSpecs, install/maintenance and reference designs, nominal/peak/provisioning power distinguished (GB200 120–132 kW, GB300 135 TDP/155 peak, ~192 kW busway); NVL144 naming resolved (renamed Vera Rubin NVL72; CPX and Kyber roadmap, no vendor datasheet found). DGX GB200 basis updated. No calculation changes.
 - **1.6.2 · 2027-01-01** — Helios rack power boundaries distinguished (HPE 256 kW AC / 245 kW DC, Supermicro 235 kW AC budget, Schneider RD121 up to 246 kW/rack design density; all vendor-stated) and [docs/helios-vendor-docs.md](docs/helios-vendor-docs.md) added: official AMD/Supermicro/HPE/Dell/Lenovo/Schneider Helios datasheets, briefs and reference designs, with none-found noted honestly. No calculation changes.
 
 - **1.6.1 · 2026-12-26** — Added the version row, All sites and GitHub links, and a Light / Dark / Auto chooser with a dark theme. No data or calculation changes. The row is in `index.html`; its power-gap count is checked by the tests.
